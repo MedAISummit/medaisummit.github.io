@@ -5,7 +5,7 @@ import Stats from '../components/Stats.astro'
 import EditionTimeline from '../components/EditionTimeline.astro'
 import SpeakerCard from '../components/SpeakerCard.astro'
 import { site } from '../data/site'
-import { pastEditions, editions } from '../data/editions'
+import { pastEditions, editions, speakerSlug } from '../data/editions'
 
 const latest = pastEditions[0]
 const featured = latest ? latest.speakers.slice(0, 6) : []
@@ -108,7 +108,7 @@ const institutions = [
             </a>
           </div>
           <div class="grid reveal">
-            {featured.map((s) => <SpeakerCard speaker={s} />)}
+            {featured.map((s) => <SpeakerCard speaker={s} href={`/editions/${latest.slug}/${speakerSlug(s.name)}`} />)}
           </div>
         </div>
       </section>
