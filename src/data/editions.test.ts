@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { editions, pastEditions, getEdition, allAffiliations } from './editions'
+import { editions, pastEditions, getEdition, allAffiliations, allTalks, getTalk, speakerSlug } from './editions'
 
 describe('editions data', () => {
   it('has editions with the required shape', () => {
@@ -40,5 +40,22 @@ describe('editions data', () => {
         if (s.url) expect(s.url).toMatch(/^https:\/\//)
       }
     }
+  })
+
+  it('gives every talk a non-empty slug, unique within its edition', () => {
+    for (const e of editions) {
+      const slugs = e.speakers.map((s) => speakerSlug(s.name))
+      for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9-]+$/)
+      expect(new Set(slugs).size).toBe(slugs.length)
+    }
+  })
+
+  it('resolves every talk through getTalk', () => {
+    expect(allTalks.length).toBe(editions.reduce((n, e) => n + e.speakers.length, 0))
+    for (const t of allTalks) {
+      const found = getTalk(t.edition.slug, t.slug)
+      expect(found?.speaker.name).toBe(t.speaker.name)
+    }
+    expect(getTalk('2025', 'nobody-here')).toBeUndefined()
   })
 })

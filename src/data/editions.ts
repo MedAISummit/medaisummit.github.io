@@ -12,6 +12,11 @@ export interface Speaker {
   url?: string
   // Optional square headshot dropped into public/, e.g. '/speakers/faghani.jpg'.
   image?: string
+  // Optional public recording, a YouTube watch URL or 11-character video id. Only set
+  // when the exact video is verified; the talk page embeds it when present.
+  video?: string
+  // Optional short abstract. Only set from a verified source, never invented.
+  abstract?: string
 }
 
 export interface Stat {
@@ -31,6 +36,9 @@ export interface Edition {
   jalaliYear?: string
   title: string
   dates: string
+  // ISO start/end dates, used for structured data. Optional.
+  startDate?: string
+  endDate?: string
   format: 'Online' | 'In person' | 'Hybrid'
   status: 'past' | 'upcoming'
   tagline: string
@@ -54,6 +62,8 @@ export const editions: Edition[] = [
     jalaliYear: '۱۴۰۴',
     title: 'First Edition',
     dates: '30 and 31 October 2025',
+    startDate: '2025-10-30',
+    endDate: '2025-10-31',
     format: 'Online',
     status: 'past',
     tagline: 'The first international online summit on artificial intelligence in medicine.',
@@ -109,3 +119,30 @@ export const getEdition = (slug: string) => editions.find((e) => e.slug === slug
 export const allAffiliations = Array.from(
   new Set(editions.flatMap((e) => e.speakers.map((s) => s.affiliation))),
 )
+
+/** A URL-safe slug from a speaker's name, honorifics dropped. */
+export const speakerSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/^(dr|eng|prof|mr|ms|mrs)\.?\s+/i, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+export interface Talk {
+  edition: Edition
+  speaker: Speaker
+  slug: string
+}
+
+/** Every talk across all editions, flattened, each with its own slug. */
+export const allTalks: Talk[] = editions.flatMap((e) =>
+  e.speakers.map((speaker) => ({ edition: e, speaker, slug: speakerSlug(speaker.name) })),
+)
+
+/** Resolve one talk from an edition slug and a talk slug. */
+export const getTalk = (editionSlug: string, talkSlug: string): Talk | undefined => {
+  const edition = getEdition(editionSlug)
+  if (!edition) return undefined
+  const speaker = edition.speakers.find((s) => speakerSlug(s.name) === talkSlug)
+  return speaker ? { edition, speaker, slug: talkSlug } : undefined
+}
