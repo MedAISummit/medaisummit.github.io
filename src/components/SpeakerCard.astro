@@ -2,13 +2,17 @@
 import type { Speaker } from '../data/editions'
 interface Props {
   speaker: Speaker
+  // Internal talk-page URL. When set, the whole card links there (the record hub).
+  href?: string
 }
-const { speaker } = Astro.props
-const Tag = speaker.url ? 'a' : 'div'
-const linkAttrs = speaker.url ? { href: speaker.url, target: '_blank', rel: 'noopener' } : {}
+const { speaker, href } = Astro.props
+const link = href ?? speaker.url
+const internal = Boolean(href)
+const Tag = link ? 'a' : 'div'
+const linkAttrs = link ? (internal ? { href: link } : { href: link, target: '_blank', rel: 'noopener' }) : {}
 ---
 
-<Tag class:list={['sp', speaker.url && 'is-link']} {...linkAttrs}>
+<Tag class:list={['sp', link && 'is-link']} {...linkAttrs}>
   <div class="sp-head">
     {
       speaker.image && (
@@ -24,9 +28,9 @@ const linkAttrs = speaker.url ? { href: speaker.url, target: '_blank', rel: 'noo
   <p class="sp-talk">{speaker.talk}</p>
   {speaker.talkFa && <p class="sp-talk-fa" dir="rtl">{speaker.talkFa}</p>}
   {
-    speaker.url && (
+    link && (
       <span class="sp-watch">
-        Watch the recording
+        {internal ? 'View talk' : 'Watch the recording'}
         <svg class="arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
