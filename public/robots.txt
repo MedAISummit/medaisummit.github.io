@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://medaisummit.github.io/sitemap-index.xml

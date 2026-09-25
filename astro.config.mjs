@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config'
+import sitemap from '@astrojs/sitemap'
 
 // This is an organisation page repo (medaisummit.github.io), so the site is served
 // from the root path. No `base` is needed. The `site` value is used for canonical
@@ -6,4 +7,5 @@ import { defineConfig } from 'astro/config'
 export default defineConfig({
   site: 'https://medaisummit.github.io',
   trailingSlash: 'ignore',
+  integrations: [sitemap()],
 })
