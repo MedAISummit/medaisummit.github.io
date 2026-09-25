@@ -8,8 +8,11 @@ export const site = {
   // The community channel is the reliable place to reach the team and find recordings.
   channel: 'https://t.me/MedAISummit',
   contact: 'https://t.me/medaisummit_admin',
+  // The talks from every edition live on the YouTube channel.
+  youtube: 'https://www.youtube.com/@medaisummit',
   socials: [
     { label: 'Telegram', url: 'https://t.me/MedAISummit' },
+    { label: 'YouTube', url: 'https://www.youtube.com/@medaisummit' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/company/medai-summit/' },
     { label: 'X', url: 'https://x.com/MedAISummit' },
     { label: 'Instagram', url: 'https://www.instagram.com/medai_summit' },
