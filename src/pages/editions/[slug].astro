@@ -4,7 +4,8 @@ import Stats from '../../components/Stats.astro'
 import SpeakerCard from '../../components/SpeakerCard.astro'
 import DisciplineBars from '../../components/DisciplineBars.astro'
 import SectionHeading from '../../components/SectionHeading.astro'
-import { editions } from '../../data/editions'
+import { editions, speakerSlug } from '../../data/editions'
+import { site } from '../../data/site'
 
 export function getStaticPaths() {
   return editions.map((e) => ({ params: { slug: e.slug }, props: { edition: e } }))
@@ -12,9 +13,35 @@ export function getStaticPaths() {
 
 const { edition } = Astro.props
 const pad = (n: number) => String(n).padStart(2, '0')
+
+const canonical = new URL(`/editions/${edition.slug}`, site.url).href
+const attendanceMode =
+  edition.format === 'Online'
+    ? 'https://schema.org/OnlineEventAttendanceMode'
+    : edition.format === 'Hybrid'
+      ? 'https://schema.org/MixedEventAttendanceMode'
+      : 'https://schema.org/OfflineEventAttendanceMode'
+const editionLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationEvent',
+  name: `${site.name} ${edition.year}`,
+  description: edition.summary,
+  ...(edition.startDate ? { startDate: edition.startDate } : {}),
+  ...(edition.endDate ? { endDate: edition.endDate } : {}),
+  eventAttendanceMode: attendanceMode,
+  ...(edition.format === 'Online' ? { location: { '@type': 'VirtualLocation', url: site.youtube } } : {}),
+  organizer: { '@type': 'Organization', name: site.name, url: site.url },
+  url: canonical,
+  inLanguage: 'en',
+  performer: edition.speakers.map((s) => ({
+    '@type': 'Person',
+    name: s.name,
+    affiliation: { '@type': 'Organization', name: s.affiliation },
+  })),
+}
 ---
 
-<Base title={`${edition.title}, ${edition.year}`} description={edition.tagline}>
+<Base title={`${edition.title}, ${edition.year}`} description={edition.tagline} jsonld={editionLd}>
   <section class="ed-hero">
     <div class="container">
       <a href="/editions" class="back">
@@ -51,10 +78,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
   <section class="section band">
     <div class="container">
       <div class="reveal">
-        <SectionHeading index="01" eyebrow="Programme" title="Speakers and talks" lede="Each talk links to its recording. Names appear in English and Persian." />
+        <SectionHeading index="01" eyebrow="Programme" title="Speakers and talks" lede="Each talk has its own page. Names appear in English and Persian." />
       </div>
       <div class="sp-grid reveal">
-        {edition.speakers.map((s) => <SpeakerCard speaker={s} />)}
+        {edition.speakers.map((s) => <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${speakerSlug(s.name)}`} />)}
       </div>
     </div>
   </section>
@@ -72,18 +99,23 @@ const pad = (n: number) => String(n).padStart(2, '0')
         <ul class="countries who-body">
           {edition.countries.map((c) => <li class="chip country">{c}</li>)}
         </ul>
-        {
-          edition.contentUrl && (
-            <div class="rec">
-              <h3>Recordings and materials</h3>
-              <p>Session videos, slides and handouts are kept for anyone who joins later.</p>
-              <a href={edition.contentUrl} class="btn btn-primary" target="_blank" rel="noopener">
-                Get access
-                <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </a>
-            </div>
-          )
-        }
+        <div class="rec">
+          <h3>Recordings and materials</h3>
+          <p>Every session was recorded and subtitled in English. Slides and handouts are available on request.</p>
+          <div class="rec-actions">
+            <a href={site.youtube} class="btn btn-primary" target="_blank" rel="noopener">
+              Watch the talks
+              <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            {
+              edition.contentUrl && (
+                <a href={edition.contentUrl} class="btn btn-ghost" target="_blank" rel="noopener">
+                  Ask for materials
+                </a>
+              )
+            }
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -197,7 +229,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
     margin-top: 0.5rem;
     color: var(--ink-soft);
   }
-  .rec .btn {
+  .rec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
     margin-top: 1.2rem;
   }
 
