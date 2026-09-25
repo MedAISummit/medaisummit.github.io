@@ -9,12 +9,22 @@ import { site } from '../data/site'
 interface Props {
   title?: string
   description?: string
+  // Extra schema.org JSON-LD for this page (one object or several).
+  jsonld?: Record<string, unknown> | Record<string, unknown>[]
 }
 
-const { title, description = site.description } = Astro.props
+const { title, description = site.description, jsonld } = Astro.props
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`
 const canonical = new URL(Astro.url.pathname, site.url).href
 const ogImage = new URL('/og.svg', site.url).href
+
+// Site-wide structured data, on every page, plus any page-specific graph.
+const baseLd: Record<string, unknown>[] = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, sameAs: site.socials.map((s) => s.url) },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url },
+]
+const pageLd = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : []
+const allLd = [...baseLd, ...pageLd]
 ---
 
 <!doctype html>
@@ -35,6 +45,8 @@ const ogImage = new URL('/og.svg', site.url).href
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+
+    {allLd.map((ld) => <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />)}
 
     <script is:inline>
       // Set the theme before paint to avoid a flash, and enable JS-only behaviour.
