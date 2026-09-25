@@ -1,0 +1,239 @@
+---
+import Base from '../layouts/Base.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import { allTalks, pastEditions } from '../data/editions'
+import { sortedNews } from '../data/news'
+
+type Entry = { type: string; title: string; sub: string; url: string; text: string }
+const index: Entry[] = []
+
+for (const { edition, speaker, slug } of allTalks) {
+  index.push({
+    type: 'Talk',
+    title: speaker.talk,
+    sub: `${speaker.name}, ${speaker.affiliation}`,
+    url: `/editions/${edition.slug}/${slug}`,
+    text: [speaker.talk, speaker.talkFa, speaker.name, speaker.nameFa, speaker.affiliation, `${edition.title} ${edition.year}`]
+      .filter(Boolean)
+      .join(' '),
+  })
+}
+for (const e of pastEditions) {
+  index.push({
+    type: 'Edition',
+    title: `${e.title}, ${e.year}`,
+    sub: e.dates,
+    url: `/editions/${e.slug}`,
+    text: [e.title, String(e.year), e.dates, e.tagline, e.summary, e.countries.join(' ')].join(' '),
+  })
+}
+for (const n of sortedNews) {
+  index.push({
+    type: 'News',
+    title: n.title,
+    sub: n.category,
+    url: n.href ?? (n.body ? `/news/${n.slug}` : '/news'),
+    text: [n.title, n.excerpt, n.category].join(' '),
+  })
+}
+---
+
+<Base title="Search" description="Search every talk, speaker and edition in the MedAI Summit archive.">
+  <section class="head">
+    <div class="container">
+      <div class="reveal">
+        <SectionHeading
+          level="h1"
+          eyebrow="Search"
+          title="Search the archive"
+          lede="Find any talk, speaker or edition. Type a name, a topic or an institution."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="container narrow">
+      <form class="search" role="search" onsubmit="return false">
+        <label class="sr-only" for="q">Search the archive</label>
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="q" type="search" name="q" placeholder="Try radiology, Mayo Clinic, or ethics" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </form>
+      <p class="count" id="count" aria-live="polite"></p>
+      <ul class="results" id="results"></ul>
+      <p class="empty" id="empty" hidden>No matches. Try a broader term.</p>
+
+      <script type="application/json" id="search-index" is:inline set:html={JSON.stringify(index)}></script>
+      <script>
+        type Entry = { type: string; title: string; sub: string; url: string; text: string }
+        const holder = document.getElementById('search-index')
+        const data: Entry[] = holder ? JSON.parse(holder.textContent || '[]') : []
+        const input = document.getElementById('q') as HTMLInputElement | null
+        const results = document.getElementById('results') as HTMLUListElement | null
+        const count = document.getElementById('count') as HTMLParagraphElement | null
+        const empty = document.getElementById('empty') as HTMLParagraphElement | null
+
+        if (input && results && count && empty) {
+          const render = (rows: Entry[]) => {
+            results.textContent = ''
+            for (const r of rows) {
+              const li = document.createElement('li')
+              const a = document.createElement('a')
+              a.href = r.url
+              a.className = 'result'
+              const badge = document.createElement('span')
+              badge.className = 'r-type'
+              badge.textContent = r.type
+              const body = document.createElement('span')
+              body.className = 'r-body'
+              const title = document.createElement('span')
+              title.className = 'r-title'
+              title.textContent = r.title
+              const sub = document.createElement('span')
+              sub.className = 'r-sub'
+              sub.textContent = r.sub
+              body.append(title, sub)
+              a.append(badge, body)
+              li.append(a)
+              results.append(li)
+            }
+            empty.hidden = rows.length > 0
+            const q = input.value.trim()
+            count.textContent = q
+              ? `${rows.length} result${rows.length === 1 ? '' : 's'} for "${q}"`
+              : `${data.length} entries`
+          }
+
+          const search = (q: string): Entry[] => {
+            const tokens = q.toLowerCase().split(/\s+/).filter(Boolean)
+            if (!tokens.length) return data
+            return data.filter((r) => {
+              const hay = r.text.toLowerCase()
+              return tokens.every((t) => hay.includes(t))
+            })
+          }
+
+          const run = () => render(search(input.value))
+          input.addEventListener('input', run)
+          const initial = new URLSearchParams(location.search).get('q')
+          if (initial) input.value = initial
+          run()
+          input.focus()
+        }
+      </script>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(3rem, 7vw, 5rem) 1rem;
+  }
+  .pt-0 {
+    padding-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .narrow {
+    max-width: 760px;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 1.1rem;
+    color: var(--ink-faint);
+    pointer-events: none;
+  }
+  #q {
+    width: 100%;
+    font: inherit;
+    font-size: 1.05rem;
+    padding: 0.95rem 1.1rem 0.95rem 3rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  #q:focus {
+    outline: none;
+    border-color: var(--pine);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pine) 18%, transparent);
+  }
+  .count {
+    margin-top: 1.1rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .results {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .result {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding: 0.95rem 1.1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition:
+      border-color 0.18s ease,
+      transform 0.18s ease;
+  }
+  .result:hover {
+    border-color: color-mix(in srgb, var(--pine) 40%, var(--line));
+    transform: translateY(-1px);
+  }
+  .r-type {
+    flex-shrink: 0;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pine);
+    padding-top: 0.15rem;
+    width: 4.5rem;
+  }
+  .r-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .r-title {
+    font-family: var(--font-display);
+    font-size: 1.06rem;
+    font-weight: 560;
+    line-height: 1.2;
+  }
+  .r-sub {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .empty {
+    margin-top: 1.5rem;
+    color: var(--ink-soft);
+  }
+</style>
