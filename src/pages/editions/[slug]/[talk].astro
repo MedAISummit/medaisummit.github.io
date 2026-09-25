@@ -1,0 +1,302 @@
+---
+import Base from '../../../layouts/Base.astro'
+import SpeakerCard from '../../../components/SpeakerCard.astro'
+import { allTalks, speakerSlug, type Talk } from '../../../data/editions'
+import { site } from '../../../data/site'
+
+export function getStaticPaths() {
+  return allTalks.map((t) => ({ params: { slug: t.edition.slug, talk: t.slug }, props: { talk: t } }))
+}
+
+const { talk } = Astro.props as { talk: Talk }
+const { edition, speaker } = talk
+const pad = (n: number) => String(n).padStart(2, '0')
+
+const ytId = (v?: string) => {
+  if (!v) return undefined
+  if (/^[\w-]{11}$/.test(v)) return v
+  const m = v.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)
+  return m ? m[1] : undefined
+}
+const videoId = ytId(speaker.video)
+
+const siblings = edition.speakers.filter((s) => s !== speaker).slice(0, 3)
+const canonical = new URL(`/editions/${edition.slug}/${talk.slug}`, site.url).href
+
+const eventLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: speaker.talk,
+  ...(edition.startDate ? { startDate: edition.startDate } : {}),
+  ...(edition.endDate ? { endDate: edition.endDate } : {}),
+  eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+  location: { '@type': 'VirtualLocation', url: site.youtube },
+  organizer: { '@type': 'Organization', name: site.name, url: site.url },
+  performer: {
+    '@type': 'Person',
+    name: speaker.name,
+    affiliation: { '@type': 'Organization', name: speaker.affiliation },
+  },
+  superEvent: { '@type': 'Event', name: `${edition.title}, ${edition.year}` },
+  url: canonical,
+  inLanguage: 'en',
+}
+if (videoId) {
+  eventLd.recordedIn = {
+    '@type': 'VideoObject',
+    name: speaker.talk,
+    description: speaker.abstract ?? `${speaker.name}, ${speaker.affiliation}. ${edition.title}, ${edition.year}.`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
+    thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+  }
+}
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Editions', item: new URL('/editions', site.url).href },
+    { '@type': 'ListItem', position: 2, name: `${edition.title}, ${edition.year}`, item: new URL(`/editions/${edition.slug}`, site.url).href },
+    { '@type': 'ListItem', position: 3, name: speaker.talk, item: canonical },
+  ],
+}
+---
+
+<Base
+  title={speaker.talk}
+  description={`${speaker.name}, ${speaker.affiliation}. A talk from ${edition.title}, ${edition.year} of MedAI Summit.`}
+  jsonld={[eventLd, breadcrumbLd]}
+>
+  <section class="th-hero">
+    <div class="container narrow">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/editions">Editions</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/editions/${edition.slug}`}>{edition.title}, {edition.year}</a>
+      </nav>
+      <p class="eyebrow">Edition {pad(edition.number)}, {edition.year}</p>
+      <h1 class="th-title">{speaker.talk}</h1>
+      {speaker.talkFa && <p class="th-title-fa" dir="rtl">{speaker.talkFa}</p>}
+
+      <div class="th-speaker">
+        {
+          speaker.image && (
+            <img class="th-avatar" src={speaker.image} alt={speaker.name} width="64" height="64" loading="lazy" decoding="async" />
+          )
+        }
+        <div>
+          <p class="th-name">{speaker.name}</p>
+          {speaker.nameFa && <p class="th-name-fa" dir="rtl">{speaker.nameFa}</p>}
+          <span class="chip">{speaker.affiliation}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="container narrow">
+      {speaker.abstract && <p class="th-abstract">{speaker.abstract}</p>}
+
+      {
+        videoId ? (
+          <div class="video">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+              title={speaker.talk}
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            />
+          </div>
+        ) : (
+          <div class="watch-card">
+            <h2>Watch the talk</h2>
+            <p>Talks from this edition are on the MedAI Summit channel, subtitled in English.</p>
+            <div class="watch-actions">
+              <a class="btn btn-primary" href={site.youtube} target="_blank" rel="noopener">
+                Watch on the channel
+                <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+              {
+                speaker.url && (
+                  <a class="btn btn-ghost" href={speaker.url} target="_blank" rel="noopener">
+                    Talk announcement
+                  </a>
+                )
+              }
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    siblings.length > 0 && (
+      <section class="section band">
+        <div class="container">
+          <div class="more-head">
+            <h2>More from {edition.title}</h2>
+            <a href={`/editions/${edition.slug}`} class="see-all">
+              See the full edition
+              <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </div>
+          <div class="grid">
+            {siblings.map((s) => (
+              <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${speakerSlug(s.name)}`} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .narrow {
+    max-width: 820px;
+  }
+  .th-hero {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 3vw, 1.5rem);
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--ink-faint);
+    margin-bottom: 1.4rem;
+  }
+  .crumbs a {
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .crumbs a:hover {
+    color: var(--pine);
+  }
+  .th-title {
+    margin-top: 1rem;
+    font-size: clamp(1.9rem, 5vw, 3.1rem);
+    max-width: 24ch;
+  }
+  .th-title-fa {
+    margin-top: 0.8rem;
+    font-size: 1.1rem;
+    color: var(--ink-faint);
+  }
+  .th-speaker {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1.8rem;
+  }
+  .th-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    flex-shrink: 0;
+  }
+  .th-name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 560;
+  }
+  .th-name-fa {
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.4rem;
+  }
+  .pt-0 {
+    padding-top: 0;
+  }
+  .th-abstract {
+    font-size: 1.12rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    margin-bottom: 2rem;
+  }
+  .video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .watch-card {
+    padding: clamp(1.6rem, 4vw, 2.4rem);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  .watch-card h2 {
+    font-size: 1.4rem;
+  }
+  .watch-card p {
+    margin-top: 0.6rem;
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+  .watch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.4rem;
+  }
+  .band {
+    background: var(--paper-2);
+    border-block: 1px solid var(--line);
+  }
+  .more-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.8rem;
+  }
+  .more-head h2 {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+  }
+  .see-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 650;
+    font-size: 0.92rem;
+    color: var(--pine);
+  }
+  .see-all:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 980px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
