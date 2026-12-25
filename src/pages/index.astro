@@ -11,7 +11,10 @@ const latest = pastEditions[0]
 // Only speakers who have a talk page to link to, so none of these cards is a dead end.
 const featured = latest ? latest.speakers.filter((s) => s.talk).slice(0, 6) : []
 const totalSpeakers = editions.reduce((n, e) => n + e.speakers.length, 0)
-const audience = latest ? latest.disciplines.slice(0, 5) : []
+// The aside this feeds is labelled "First edition, by field", so it has to come from the first
+// edition and not from whichever one is newest. The 2026 edition ran no survey of fields.
+const firstEdition = editions.find((e) => e.number === 1)
+const audience = firstEdition ? firstEdition.disciplines.slice(0, 5) : []
 const institutions = [
   'Mayo Clinic',
   'World Health Organization',
@@ -24,6 +27,18 @@ const institutions = [
   <!-- Hero -->
   <section class="hero">
     <div class="container">
+      {/*
+        Most people who land here now arrive from medaisummit.ir or medaisummit.org, which redirect
+        to this site. They came looking for the event website, so the first thing on the page has to
+        tell them what happened to it and where their certificate is.
+      */}
+      <p class="notice">
+        <span class="notice-dot" aria-hidden="true"></span>
+        <span>
+          The 2026 summit is over and the registration site is closed until the next edition.
+          Certificates still verify here: <a href="/verify">check a certificate</a>.
+        </span>
+      </p>
       <p class="eyebrow">The MedAI Summit archive</p>
       <h1 class="hero-title">
         Where <em>AI</em> meets medicine, kept on the record.
@@ -239,6 +254,35 @@ const institutions = [
     max-width: 54ch;
     font-size: clamp(1.1rem, 2.3vw, 1.35rem);
   }
+  .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    max-width: 46rem;
+    margin-bottom: 1.4rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .notice-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .notice a {
+    color: var(--pine);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   .hero-cta {
     display: flex;
     flex-wrap: wrap;
