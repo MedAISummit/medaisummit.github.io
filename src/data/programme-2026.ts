@@ -1,15 +1,18 @@
 // The 2026 programme as it ran. English titles come from the .org database, which was the
-// English site and carries a real title for all 52 sessions; the .ir database supplies the
-// Persian. Times are the stored UTC instants and the page prints Tehran time, the clock the
-// summit ran on. A few talks were only ever written up in Persian, so `title` is optional
-// every session has one, so a missing title is a fault worth failing on, not a fallback.
+// English site; the .ir database supplies the Persian. Times are the stored UTC instants and
+// the page prints Tehran time, the clock the summit ran on.
+//
+// Either title may be missing, and both are optional for one reason: a handful of rows had a
+// speaker name typed into the title box instead of a title. A name is not a title, so it is
+// dropped rather than printed, and the page shows whichever language has the real one. Every
+// session has at least one real title; the generator refuses to write this file otherwise.
 
 export type ProgrammeSession = {
   readonly start: string
   readonly end: string
   readonly kind: 'talk' | 'break' | 'ceremony'
-  readonly title: string
-  readonly titleFa: string
+  readonly title?: string
+  readonly titleFa?: string
   readonly speaker?: string
   readonly speakerSlug?: string
 }
@@ -57,8 +60,8 @@ export const programme2026: readonly ProgrammeDay[] = [
         end: '06:10',
         kind: 'talk',
         title: 'From Prototype to Patient: Trustworthy AI in Cardiology — From ECG Deep Learning to Clinical Deployment',
-        titleFa: 'دکتر حمیدرضا مراتب',
         speaker: 'Prof. Hamidreza Marateb',
+        speakerSlug: 'hamid-marateb',
       },
       {
         start: '06:10',
@@ -74,6 +77,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         title: 'Artificial Intelligence in Neurology and Neuroradiology: From Quantitative MRI to Precision Neuroimaging',
         titleFa: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا تصویربرداری عصبی دقیق',
         speaker: 'Prof. Hamidreza Saligheh Rad',
+        speakerSlug: 'hamidreza-saligherad',
       },
       {
         start: '07:05',
@@ -132,6 +136,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         title: 'Beyond Accuracy: From Foundation Models to Clinically Reliable Computational Pathology',
         titleFa: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین',
         speaker: 'Dr. Azar Kazemi',
+        speakerSlug: 'azar-kazemi',
       },
       {
         start: '11:10',
@@ -213,6 +218,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         title: 'From Genome to Therapeutic Target: How Deep Learning and AI Agents Turn Omics Data into Therapeutic Hypotheses',
         titleFa: 'از ژنوم تا هدف درمانی: چگونه یادگیری عمیق و عامل‌های هوش مصنوعی، داده‌های اُمیکس را به فرضیه‌های درمانی تبدیل می‌کنند؟',
         speaker: 'Dr. Fahimeh Palizban',
+        speakerSlug: 'fahimeh-palizban',
       },
     ],
   },
@@ -233,7 +239,6 @@ export const programme2026: readonly ProgrammeDay[] = [
         end: '05:20',
         kind: 'talk',
         title: 'Rapid Fire Updates in Al!',
-        titleFa: 'دکتر شهریار فغانی',
         speaker: 'Dr. Shahriar Faghani',
         speakerSlug: 'shahriar-faghani',
       },
@@ -310,6 +315,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         title: 'Artificial Intelligence in Dental Applications: A Guide for Researchers',
         titleFa: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران',
         speaker: 'Dr. Parisa Soltani',
+        speakerSlug: 'parisa-soltani',
       },
       {
         start: '10:20',
@@ -331,9 +337,9 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '11:15',
         end: '11:55',
         kind: 'talk',
-        title: 'Ahmadreza Zarifian',
         titleFa: 'پاتولوژی محاسباتی در مسیر تشخیص سرطان: از تشخیص تومور تا طبقه‌بندی مولکولی',
         speaker: 'Dr. Ahmadreza Zarifian',
+        speakerSlug: 'ahmadreza-zarifian',
       },
       {
         start: '11:55',
@@ -392,6 +398,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         title: 'Implementation Science: Bridging the Gap Between AI Innovation and Clinical Practice in Medical Imaging',
         titleFa: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی',
         speaker: 'Dr. Ali Fathi Jouzdani',
+        speakerSlug: 'ali-fathi',
       },
       {
         start: '16:15',
@@ -421,6 +428,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         title: 'From Prediction to Clinical Practice: How Can We Translate AI Research into Real-World Medical Applications?',
         titleFa: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟',
         speaker: 'Dr. Seyed Mohammad Ayyoubzadeh',
+        speakerSlug: 'mohammad-ayyob',
       },
       {
         start: '06:25',
@@ -454,6 +462,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         title: 'Artificial Intelligence in Dermatology: From Early Applications to the Future of Diagnosis and Treatment',
         titleFa: 'هوش مصنوعی در پوست و مو: از اولین کاربردها تا آینده تشخیص و درمان',
         speaker: 'Dr. Emmanouil Karampinis',
+        speakerSlug: 'emanoel',
       },
       {
         start: '08:45',

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import SectionHeading from '../components/SectionHeading.astro'
-import { allTalks, pastEditions } from '../data/editions'
+import { allTalks, pastEditions, talkHeading } from '../data/editions'
 import { sortedNews } from '../data/news'
 
 type Entry = { type: string; title: string; sub: string; url: string; text: string }
@@ -10,7 +10,8 @@ const index: Entry[] = []
 for (const { edition, speaker, slug } of allTalks) {
   index.push({
     type: 'Talk',
-    title: speaker.talk,
+    // Four 2026 talks have only a Persian title, so that is what the result shows.
+    title: talkHeading(speaker).text,
     sub: [speaker.name, speaker.affiliation].filter(Boolean).join(', '),
     url: `/editions/${edition.slug}/${slug}`,
     text: [speaker.talk, speaker.talkFa, speaker.name, speaker.nameFa, speaker.affiliation, `${edition.title} ${edition.year}`]

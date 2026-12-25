@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro'
 import SpeakerCard from '../../../components/SpeakerCard.astro'
-import { allTalks, talkSlug, type Talk } from '../../../data/editions'
+import { allTalks, talkSlug, talkHeading, hasTalkPage, type Talk } from '../../../data/editions'
 import { bios2026 } from '../../../data/bios-2026'
 import { site } from '../../../data/site'
 
@@ -22,7 +22,11 @@ const ytId = (v?: string) => {
 const videoId = ytId(speaker.video)
 
 // Only speakers who have a talk page of their own, or these cards link to pages that do not exist.
-const siblings = edition.speakers.filter((s) => s !== speaker && s.talk).slice(0, 3)
+const siblings = edition.speakers.filter((s) => s !== speaker && hasTalkPage(s)).slice(0, 3)
+// Four of the 2026 talks were only ever written up in Persian, two of them panels that never
+// reached the English site. The page heads itself with whichever title survived and says which
+// language that is, rather than opening with a blank line.
+const heading = talkHeading(speaker)
 // Biographies survived only for the 2026 edition, and for many speakers only in Persian.
 const profile = edition.slug === '2026' ? bios2026[talk.slug] : undefined
 const canonical = new URL(`/editions/${edition.slug}/${talk.slug}`, site.url).href
@@ -30,7 +34,7 @@ const canonical = new URL(`/editions/${edition.slug}/${talk.slug}`, site.url).hr
 const eventLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'Event',
-  name: speaker.talk,
+  name: heading.text,
   ...(edition.startDate ? { startDate: edition.startDate } : {}),
   ...(edition.endDate ? { endDate: edition.endDate } : {}),
   eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
@@ -48,7 +52,7 @@ const eventLd: Record<string, unknown> = {
 if (videoId) {
   eventLd.recordedIn = {
     '@type': 'VideoObject',
-    name: speaker.talk,
+    name: heading.text,
     description: speaker.abstract ?? `${[speaker.name, speaker.affiliation].filter(Boolean).join(', ')}. ${edition.title}, ${edition.year}.`,
     embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
     thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
@@ -61,13 +65,13 @@ const breadcrumbLd = {
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Editions', item: new URL('/editions', site.url).href },
     { '@type': 'ListItem', position: 2, name: `${edition.title}, ${edition.year}`, item: new URL(`/editions/${edition.slug}`, site.url).href },
-    { '@type': 'ListItem', position: 3, name: speaker.talk, item: canonical },
+    { '@type': 'ListItem', position: 3, name: heading.text, item: canonical },
   ],
 }
 ---
 
 <Base
-  title={speaker.talk}
+  title={heading.text}
   description={`${[speaker.name, speaker.affiliation].filter(Boolean).join(', ')}. A talk from ${edition.title}, ${edition.year} of MedAI Summit.`}
   jsonld={[eventLd, breadcrumbLd]}
 >
@@ -79,8 +83,10 @@ const breadcrumbLd = {
         <a href={`/editions/${edition.slug}`}>{edition.title}, {edition.year}</a>
       </nav>
       <p class="eyebrow">Edition {pad(edition.number)}, {edition.year}</p>
-      <h1 class="th-title">{speaker.talk}</h1>
-      {speaker.talkFa && <p class="th-title-fa" dir="rtl">{speaker.talkFa}</p>}
+      <h1 class="th-title" lang={heading.fa ? 'fa' : undefined} dir={heading.fa ? 'rtl' : undefined}>
+        {heading.text}
+      </h1>
+      {speaker.talk && speaker.talkFa && <p class="th-title-fa" lang="fa" dir="rtl">{speaker.talkFa}</p>}
 
       <div class="th-speaker">
         {
@@ -106,7 +112,7 @@ const breadcrumbLd = {
           <div class="video">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${videoId}`}
-              title={speaker.talk}
+              title={heading.text}
               loading="lazy"
               referrerpolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

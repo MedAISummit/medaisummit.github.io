@@ -15,14 +15,20 @@ const FORBIDDEN_CHARS: Record<string, string> = {
 }
 
 // Files holding other people's words rather than the site's own copy. The house style on
-// dashes and tell-words governs what we write; a speaker's own biography, recovered verbatim
-// from the summit's database, is quoted material and is not ours to repunctuate. This is the
-// same reasoning that keeps quoted speaker fields out of the banned-word check below.
+// dashes and tell-words governs what we write; a speaker's own biography or talk title,
+// recovered verbatim from the summit's database, is quoted material and is not ours to
+// repunctuate. This is the same reasoning that keeps quoted speaker fields out of the
+// banned-word check below.
 const QUOTED_SOURCES = [
   join('src', 'data', 'bios-2026.ts'),
-  // Talk titles as their speakers submitted them, one of which carries an em dash.
   join('src', 'data', 'programme-2026.ts'),
 ]
+
+// editions.ts holds both: our own prose (tagline, summary, stats) and each speaker's name and
+// talk title. Only the quoted lines of that one file are exempt, so a stray em dash in copy we
+// wrote still fails. A speaker entry is a single line beginning with `{ name:`.
+const QUOTED_LINES_IN = join('src', 'data', 'editions.ts')
+const quotedLine = (line: string) => /^\s*\{ name: '/.test(line)
 
 function sourceFiles(): string[] {
   const out: string[] = ['README.md']
@@ -78,7 +84,13 @@ describe('site copy stays clean', () => {
   it('has no em dash, en dash, middot or ellipsis in any source file', () => {
     const hits: string[] = []
     for (const file of sourceFiles()) {
-      const text = readFileSync(file, 'utf8')
+      // Quoted speaker lines are skipped only in the one file that mixes them with our own
+      // copy. Everywhere else the whole file is ours and the house style applies to all of it.
+      const raw = readFileSync(file, 'utf8')
+      const text =
+        file === QUOTED_LINES_IN
+          ? raw.split('\n').filter((line) => !quotedLine(line)).join('\n')
+          : raw
       for (const [ch, name] of Object.entries(FORBIDDEN_CHARS)) {
         if (text.includes(ch)) hits.push(`${name} in ${file}`)
       }

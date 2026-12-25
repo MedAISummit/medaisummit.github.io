@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { editions, pastEditions, getEdition, allAffiliations, allTalks, getTalk, talkSlug } from './editions'
+import { editions, pastEditions, getEdition, allAffiliations, allTalks, getTalk, talkSlug, hasTalkPage } from './editions'
 
 describe('editions data', () => {
   it('has editions with the required shape', () => {
@@ -47,7 +47,7 @@ describe('editions data', () => {
       // Only the speakers who get a page. A slug is derived from the name, which for twelve of
       // the 2026 speakers is written in Persian letters and derives to nothing, so those carry a
       // recorded slug instead and `talkSlug` is the function that knows the difference.
-      const slugs = e.speakers.filter((s) => s.talk).map((s) => talkSlug(s))
+      const slugs = e.speakers.filter(hasTalkPage).map((s) => talkSlug(s))
       for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9-]+$/)
       expect(new Set(slugs).size).toBe(slugs.length)
     }
@@ -63,8 +63,8 @@ describe('editions data', () => {
   })
 
   it('resolves every talk through getTalk', () => {
-    // A talk page exists for each speaker with an English title, and for nobody else.
-    expect(allTalks.length).toBe(editions.reduce((n, e) => n + e.speakers.filter((s) => s.talk).length, 0))
+    // A talk page exists for each speaker with a title in either language, and for nobody else.
+    expect(allTalks.length).toBe(editions.reduce((n, e) => n + e.speakers.filter(hasTalkPage).length, 0))
     for (const t of allTalks) {
       const found = getTalk(t.edition.slug, t.slug)
       expect(found?.speaker.name).toBe(t.speaker.name)

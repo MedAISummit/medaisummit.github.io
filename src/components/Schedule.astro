@@ -19,6 +19,12 @@ const toTehran = (hhmm: string): string => {
   const total = h * 60 + m + TEHRAN_OFFSET_MINUTES
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
+// A handful of rows had a speaker's name typed into one language's title box, so that language
+// has no title at all. The page shows whichever one is real rather than printing a name twice,
+// and marks the line as Persian when Persian is the only title there is.
+const headline = (s: { title?: string; titleFa?: string }) =>
+  s.title ? { text: s.title, fa: false } : { text: s.titleFa ?? '', fa: true }
+
 const dayLabel = (iso: string): string => {
   const [y, m, d] = iso.split('-').map(Number)
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -38,8 +44,8 @@ const dayLabel = (iso: string): string => {
           day.inPerson && (
             <p class="sched-inperson">
               This day also had an in person afternoon in Tehran, at {day.inPerson.venue}, {day.inPerson.time}
-              local time. It ran alongside the online programme and has no sessions of its own on
-              record.
+              local time. It began after the online sessions had finished, and has no sessions of its
+              own on record.
             </p>
           )
         }
@@ -59,16 +65,29 @@ const dayLabel = (iso: string): string => {
               </div>
               <div class="sched-what">
                 {s.speakerSlug ? (
-                  <a class="sched-title" href={`/editions/${editionSlug}/${s.speakerSlug}`}>
-                    {s.title}
+                  <a
+                    class="sched-title"
+                    href={`/editions/${editionSlug}/${s.speakerSlug}`}
+                    lang={headline(s).fa ? 'fa' : undefined}
+                    dir={headline(s).fa ? 'rtl' : undefined}
+                  >
+                    {headline(s).text}
                   </a>
                 ) : (
-                  <span class="sched-title">{s.title}</span>
+                  <span
+                    class="sched-title"
+                    lang={headline(s).fa ? 'fa' : undefined}
+                    dir={headline(s).fa ? 'rtl' : undefined}
+                  >
+                    {headline(s).text}
+                  </span>
                 )}
                 {s.speaker && <span class="sched-speaker">{s.speaker}</span>}
-                <span class="sched-fa" lang="fa" dir="rtl">
-                  {s.titleFa}
-                </span>
+                {s.title && s.titleFa && (
+                  <span class="sched-fa" lang="fa" dir="rtl">
+                    {s.titleFa}
+                  </span>
+                )}
               </div>
             </li>
           ))}

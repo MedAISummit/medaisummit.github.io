@@ -117,8 +117,8 @@ export const editions: Edition[] = [
       { name: 'Dr. Joobin Khadamy', nameFa: 'دکتر ژوبین خادمی', slug: 'joobin-khadamy', affiliation: 'Karolinska Institute', talk: 'AI-Augmented Scientific Ecosystems: Redefining Medical Conferences', talkFa: 'اکوسیستم‌های علمیِ تقویت‌شده با هوش مصنوعی: بازتعریف کنفرانس‌های پزشکی' },
       { name: 'Dr. Paul Yi', nameFa: 'دکتر پاول یی', slug: 'paul-yi', affiliation: 'St. Jude Children’s Research Hospital, USA', talk: 'Beyond AUROC: Evaluating the Performance, Trustworthiness, and Clinical Utility of AI in Radiology', talkFa: 'فراتر از AUROC: ارزیابی عملکرد، اعتمادپذیری و کاربرد بالینی هوش مصنوعی در رادیولوژی' },
       { name: 'Prof. Ingrid Rożyło-Kalinowska', nameFa: 'دکتر اینگرید روژیلو-کالینوفسکا', slug: 'ngrid-ryo-kalinowska', affiliation: 'Full Professor, Medical University of Lublin', talk: 'Artificial Intelligence in Dentomaxillofacial Radiology: From Algorithms to Clinical Decision-Making', talkFa: 'هوش مصنوعی در رادیولوژی دنتومکزیلوفاسیال: از الگوریتم‌ها تا تصمیم‌گیری بالینی' },
-      { name: 'Dr. Parisa Soltani', nameFa: 'دکتر پریسا سلطانی', slug: 'parisa-soltani', talkFa: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران' },
-      { name: 'Dr. Fahimeh Palizban', slug: 'fahimeh-palizban', talkFa: 'از ژنوم تا هدف درمانی: چگونه یادگیری عمیق و عامل‌های هوش مصنوعی، داده‌های اُمیکس را به فرضیه‌های درمانی تبدیل می‌کنند؟' },
+      { name: 'Dr. Parisa Soltani', nameFa: 'دکتر پریسا سلطانی', slug: 'parisa-soltani', talk: 'Artificial Intelligence in Dental Applications: A Guide for Researchers', talkFa: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران' },
+      { name: 'Dr. Fahimeh Palizban', slug: 'fahimeh-palizban', talk: 'From Genome to Therapeutic Target: How Deep Learning and AI Agents Turn Omics Data into Therapeutic Hypotheses', talkFa: 'از ژنوم تا هدف درمانی: چگونه یادگیری عمیق و عامل‌های هوش مصنوعی، داده‌های اُمیکس را به فرضیه‌های درمانی تبدیل می‌کنند؟' },
       { name: 'Dr. Ali Ganjizadeh', nameFa: 'دکتر علی گنجی‌زاده', slug: 'ali-ganjizadeh', affiliation: 'HOPPR', talk: 'The model is not the hard part.', talkFa: 'مدل، بخش سخت ماجرا نیست.' },
       { name: 'Dr. Mahdi Tavakoli', nameFa: 'دکتر مهدی توکلی', slug: 'mahdi-tavakoli', affiliation: 'University of Alberta', talk: 'From Shared Autonomy to Learned Autonomy in Surgical Robotics', talkFa: 'از خودمختاری مشترک تا خودمختاری آموخته‌شده در رباتیک جراحی' },
       { name: 'Dr. Vahid Seifi', nameFa: 'دکتر وحید سیفی', slug: 'vahid-seifi', affiliation: 'Swiss Olympic Medical Center, Lausanne', talk: 'AI in injury prevention in professional Athletes', talkFa: 'هوش مصنوعی در پیشگیری از آسیب در ورزشکاران حرفه‌ای' },
@@ -127,17 +127,17 @@ export const editions: Edition[] = [
       { name: 'Dr. Sepehr Fekrazad', nameFa: 'دکتر سپهر فکرآزاد', slug: 'sepehr-fekrazad', affiliation: 'Massachusetts Eye and Ear Infirmary', talk: 'From Data to Decisions: Multimodal AI for Personalized Glaucoma Care', talkFa: 'از داده تا تصمیم: هوش مصنوعی چندوجهی برای مراقبت شخصی‌سازی‌شده از بیماران مبتلا به گلوکوم' },
       { name: 'Dr. Hakan Amasya', nameFa: 'دکتر هاکان آماسیا', slug: 'hakan-amasya', affiliation: 'Istanbul University-Cerrahpaşa', talk: 'AI in Dental Care: Current Applications and Future Directions', talkFa: 'هوش مصنوعی در دندان‌پزشکی: کاربردهای کنونی و مسیرهای آینده' },
       { name: 'Dr. Ahmadreza Zarifian', nameFa: 'دکتر احمدرضا ظریفیان', slug: 'ahmadreza-zarifian', affiliation: 'University College London Hospitals', talkFa: 'پاتولوژی محاسباتی در مسیر تشخیص سرطان: از تشخیص تومور تا طبقه‌بندی مولکولی' },
-      { name: 'Dr. Azar Kazemi', nameFa: 'دکتر آذر کاظمی', slug: 'azar-kazemi', talkFa: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین' },
+      { name: 'Dr. Azar Kazemi', nameFa: 'دکتر آذر کاظمی', slug: 'azar-kazemi', talk: 'Beyond Accuracy: From Foundation Models to Clinically Reliable Computational Pathology', talkFa: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین' },
       { name: 'Dr. Arman Rahmim', nameFa: 'دکتر آرمان رحمیم', slug: 'arman-rahmim', affiliation: 'University of British Columbia, Canada', talk: 'Towards Trustworthy Medical Imaging AI Ecosystems for Bedside Impact: Medical Imaging AI Needs Serious Rethinking & Redoing!', talkFa: 'به‌سوی اکوسیستم‌های قابل‌اعتماد هوش مصنوعی در تصویربرداری پزشکی برای اثرگذاری بالینی: هوش مصنوعیِ تصویربرداری پزشکی به بازاندیشی و بازسازی جدی نیاز دارد!' },
       { name: 'Dr. Amirreza Mahbod', nameFa: 'دکتر امیررضا مهبد', slug: 'amirreza-mahbod', affiliation: 'Danube Private University', talk: 'Nuclei Instance Segmentation in Digital Pathology: A Comprehensive End-to-End AI Pipeline', talkFa: 'سگمنتیشن نمونه‌ای هسته‌های سلولی در پاتولوژی دیجیتال: یک خط لوله جامع AI از ابتدا تا انتها' },
-      { name: 'Prof. Hamidreza Saligheh Rad', nameFa: 'دکتر حمیدرضا سلیقه‌راد', slug: 'hamidreza-saligherad', talkFa: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا نورو ایمیجینگ دقیق' },
+      { name: 'Prof. Hamidreza Saligheh Rad', nameFa: 'دکتر حمیدرضا سلیقه‌راد', slug: 'hamidreza-saligherad', talk: 'Artificial Intelligence in Neurology and Neuroradiology: From Quantitative MRI to Precision Neuroimaging', talkFa: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا نورو ایمیجینگ دقیق' },
       { name: 'Dr. Fatemeh Hajipour', nameFa: 'دکتر فاطمه حاجی‌پور', slug: 'fatemeh-hajipour', affiliation: 'Parsian Pharmaceutical co.', talk: 'How Artificial Intelligence Is Transforming the Pharmaceutical Value Chain from Molecules to Patients', talkFa: 'چگونه هوش مصنوعی زنجیرهٔ ارزش دارو را از مولکول تا بیمار دگرگون می‌کند' },
       { name: 'Dr. Abbas Tariverdi', nameFa: 'دکتر عباس تاری‌وردی', slug: 'abbas-tariverdi', affiliation: 'University of Oslo', talk: 'AI-Native Agents in Rehabilitation Medicine: Clinical Recall, Differential Diagnosis and Red-Flag Detection', talkFa: 'عامل‌های ذاتاً مبتنی بر هوش مصنوعی در طب توان‌بخشی: یادآوری بالینی، تشخیص افتراقی و شناسایی علائم هشدار' },
-      { name: 'Dr. Emmanouil Karampinis', nameFa: 'دکتر امانوئیل کارامپینیس', slug: 'emanoel', talkFa: 'هوش مصنوعی در پوست و مو: از اولین کاربردها تا آینده تشخیص و درمان' },
-      { name: 'Prof. Hamidreza Marateb', nameFa: 'دکتر حمیدرضا مراتب', slug: 'hamid-marateb', talkFa: 'اعتماد به هوش مصنوعی در پزشکی قلب: مسیر هوش مصنوعی از نوار قلب تا بالین' },
+      { name: 'Dr. Emmanouil Karampinis', nameFa: 'دکتر امانوئیل کارامپینیس', slug: 'emanoel', talk: 'Artificial Intelligence in Dermatology: From Early Applications to the Future of Diagnosis and Treatment', talkFa: 'هوش مصنوعی در پوست و مو: از اولین کاربردها تا آینده تشخیص و درمان' },
+      { name: 'Prof. Hamidreza Marateb', nameFa: 'دکتر حمیدرضا مراتب', slug: 'hamid-marateb', talk: 'From Prototype to Patient: Trustworthy AI in Cardiology — From ECG Deep Learning to Clinical Deployment', talkFa: 'اعتماد به هوش مصنوعی در پزشکی قلب: مسیر هوش مصنوعی از نوار قلب تا بالین' },
       { name: 'Dr. Ali Nowroozi', nameFa: 'دکتر علی نوروزی', slug: 'ali-nowroozi', affiliation: 'Stanford University School of Medicine', talk: 'Applications of AI in Radiology in the Era of VLMs and AI Agents', talkFa: 'کاربردهای AI در رادیولوژی در عصر VLMها و Agentها' },
-      { name: 'Dr. Ali Fathi Jouzdani', nameFa: 'دکتر علی فتحی جوزدانی', slug: 'ali-fathi', talkFa: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی' },
-      { name: 'Dr. Seyed Mohammad Ayyoubzadeh', nameFa: 'دکتر سید محمد ایوب‌زاده', slug: 'mohammad-ayyob', talkFa: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟' },
+      { name: 'Dr. Ali Fathi Jouzdani', nameFa: 'دکتر علی فتحی جوزدانی', slug: 'ali-fathi', talk: 'Implementation Science: Bridging the Gap Between AI Innovation and Clinical Practice in Medical Imaging', talkFa: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی' },
+      { name: 'Dr. Seyed Mohammad Ayyoubzadeh', nameFa: 'دکتر سید محمد ایوب‌زاده', slug: 'mohammad-ayyob', talk: 'From Prediction to Clinical Practice: How Can We Translate AI Research into Real-World Medical Applications?', talkFa: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟' },
       { name: 'Dr. Sajjad Gharaghani', nameFa: 'دکتر سجاد قرقانی', slug: 'sajjad-gharaghani', affiliation: 'Associate Professor of Bioinformatics and AI-Driven Drug Design', talk: 'From Drug Discovery to Precision Medicine: How Artificial Intelligence Is Changing the Future of Medicine', talkFa: 'از کشف دارو تا پزشکی دقیق: هوش مصنوعی چگونه آیندهٔ پزشکی را دگرگون می‌کند؟' },
       { name: 'Dr. Jafar Zamani', nameFa: 'دکتر جعفر زمانی', slug: 'jafar-zamani', affiliation: 'Stanford University School of Medicine', talk: 'Multimodal AI for Predicting Alzheimer\'s Disease Pathology', talkFa: 'هوش مصنوعی چندوجهی برای پیش‌بینی آسیب‌شناسی بیماری آلزایمر' },
     ],
@@ -225,8 +225,21 @@ export const speakerSlug = (name: string) =>
  */
 export const talkSlug = (speaker: Speaker) => speaker.slug || speakerSlug(speaker.name)
 
-/** A speaker who has an English talk title, which is what a talk page needs to exist. */
-export type SpeakingSpeaker = Speaker & { talk: string }
+/** A speaker whose talk title survived in at least one language, which is what a page needs. */
+export type SpeakingSpeaker = Speaker & ({ talk: string } | { talkFa: string })
+
+/**
+ * Whether this speaker gets a talk page of their own.
+ *
+ * A title in either language is enough. Gating on the English title alone hid four Persian only
+ * talks whose page content, biography included, the archive already held: two of them panels that
+ * never reached the English site at all. The page heads itself in whichever language survived.
+ */
+export const hasTalkPage = (s: Speaker): s is SpeakingSpeaker => Boolean(s.talk || s.talkFa)
+
+/** The heading for a talk, and whether it is the Persian one, so the markup can say so. */
+export const talkHeading = (s: Speaker): { text: string; fa: boolean } =>
+  s.talk ? { text: s.talk, fa: false } : { text: s.talkFa ?? '', fa: true }
 
 export interface Talk {
   edition: Edition
@@ -237,20 +250,18 @@ export interface Talk {
 /**
  * Every talk across all editions, flattened, each with its own slug.
  *
- * Only speakers whose talk title was recorded in English are here, because this list is what
- * generates the talk pages and a page whose heading is blank is worse than no page. Those speakers
- * still appear in their edition's speaker list.
+ * This list is what generates the talk pages, so a speaker with no title in either language is
+ * left out: a page whose heading is blank is worse than no page. Those speakers still appear in
+ * their edition's speaker list.
  */
 export const allTalks: Talk[] = editions.flatMap((e) =>
-  e.speakers
-    .filter((speaker): speaker is SpeakingSpeaker => Boolean(speaker.talk))
-    .map((speaker) => ({ edition: e, speaker, slug: talkSlug(speaker) })),
+  e.speakers.filter(hasTalkPage).map((speaker) => ({ edition: e, speaker, slug: talkSlug(speaker) })),
 )
 
 /** Resolve one talk from an edition slug and a talk slug. */
 export const getTalk = (editionSlug: string, slug: string): Talk | undefined => {
   const edition = getEdition(editionSlug)
   if (!edition) return undefined
-  const speaker = edition.speakers.find((s): s is SpeakingSpeaker => Boolean(s.talk) && talkSlug(s) === slug)
+  const speaker = edition.speakers.find((s): s is SpeakingSpeaker => hasTalkPage(s) && talkSlug(s) === slug)
   return speaker ? { edition, speaker, slug } : undefined
 }

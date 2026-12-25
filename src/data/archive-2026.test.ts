@@ -1,10 +1,35 @@
 import { describe, it, expect } from 'vitest'
-import { editions, talkSlug } from './editions'
+import { editions, talkSlug, allTalks } from './editions'
 import { programme2026 } from './programme-2026'
 import { committee2026 } from './committee-2026'
 import { bios2026 } from './bios-2026'
 
 const edition2026 = editions.find((e) => e.slug === '2026')!
+
+// Both databases had a few rows with a person typed into the title box. Comparing the raw
+// strings misses them, because the title drops the honorific the speaker field carries, so
+// both sides are reduced to bare words first. A title that OPENS with an honorific is a name
+// on its own evidence: a real talk title does not begin "Dr." or the Persian for it.
+const HONORIFICS = new Set([
+  'dr', 'prof', 'professor', 'eng', 'mr', 'ms', 'mrs',
+  '\u062f\u06a9\u062a\u0631', '\u067e\u0631\u0648\u0641\u0633\u0648\u0631', '\u0645\u0647\u0646\u062f\u0633', '\u0627\u0633\u062a\u0627\u062f', '\u0622\u0642\u0627\u06cc', '\u062e\u0627\u0646\u0645',
+])
+const bare = (name = '') => {
+  const words = name.replace(/\u200c/g, ' ').split(/\s+/).filter(Boolean)
+  while (words.length && HONORIFICS.has(words[0].replace(/\./g, '').toLowerCase())) words.shift()
+  return words.map((w) => w.replace(/[.,:;!?]/g, '').toLowerCase()).join(' ')
+}
+const opensWithHonorific = (text = '') => {
+  const first = text.replace(/\u200c/g, ' ').split(/\s+/).filter(Boolean)[0]
+  return Boolean(first) && HONORIFICS.has(first.replace(/\./g, '').toLowerCase())
+}
+const looksLikeName = (text: string | undefined, speaker: string | undefined) => {
+  if (!text?.trim()) return false
+  if (opensWithHonorific(text)) return true
+  const stripped = bare(text)
+  return Boolean(stripped) && Boolean(speaker) && stripped === bare(speaker)
+}
+const ARABIC_SCRIPT = /[\u0600-\u06FF]/
 
 describe('the 2026 programme', () => {
   it('is attached to the 2026 edition and to no other', () => {
@@ -16,27 +41,45 @@ describe('the 2026 programme', () => {
     expect(programme2026.map((d) => d.date)).toEqual(['2026-10-28', '2026-10-29', '2026-10-30'])
   })
 
-  it('holds every session, each with a title in both languages', () => {
+  it('holds every session, each with a real title in at least one language', () => {
     const all = programme2026.flatMap((d) => d.sessions)
     expect(all).toHaveLength(52)
     for (const s of all) {
-      expect(s.title.trim()).not.toBe('')
-      expect(s.titleFa.trim()).not.toBe('')
+      expect(Boolean(s.title?.trim() || s.titleFa?.trim()), `${s.start} has no title`).toBe(true)
     }
   })
 
-  it('shows a real English title, not a slug, a repeat of the Persian, or a name', () => {
-    // The Persian database left a speaker slug in the title field wherever the title was never
-    // entered, and its English rows are patchy. English titles therefore come from the .org
-    // database, which was the English site. Each of these three shapes was a real defect:
-    // a bare slug, the Persian line printed twice, and the speaker's name standing in.
+  it('pins how many titles are missing, so a regeneration cannot quietly lose more', () => {
+    // Three rows in the live databases had a speaker's name where a title belongs. A name is
+    // not a title, so it is dropped rather than printed, which leaves that language blank. The
+    // other language carries the real title in all three cases. These counts are pinned: if a
+    // future regeneration drops a fourth, this fails rather than shipping a thinner programme.
+    const all = programme2026.flatMap((d) => d.sessions)
+    expect(all.filter((s) => !s.title?.trim())).toHaveLength(1)
+    expect(all.filter((s) => !s.titleFa?.trim())).toHaveLength(2)
+  })
+
+  it('shows a real title in each language, not a slug, a repeat, a name, or the wrong script', () => {
+    // Each of these shapes was a real defect in the live data: a bare slug left where a title
+    // was never entered, the Persian line printed twice, the speaker's name standing in for a
+    // title, and Persian text sitting in the English field.
     const slugShaped = /^[a-z0-9]+(-[a-z0-9]+)*$/
     const problems: string[] = []
     for (const s of programme2026.flatMap((d) => d.sessions)) {
-      if (!s.title?.trim()) problems.push(`empty title at ${s.start}`)
-      else if (slugShaped.test(s.title)) problems.push(`slug as title: ${s.title}`)
-      else if (s.title.trim() === s.titleFa.trim()) problems.push(`title repeats the Persian: ${s.title}`)
-      else if (s.speaker && s.title.trim() === s.speaker.trim()) problems.push(`name as title: ${s.title}`)
+      const at = `${s.start} ${s.speaker ?? s.kind}`
+      if (s.title) {
+        if (slugShaped.test(s.title)) problems.push(`slug as title at ${at}: ${s.title}`)
+        if (ARABIC_SCRIPT.test(s.title)) problems.push(`Persian text in the English title at ${at}`)
+        if (looksLikeName(s.title, s.speaker)) problems.push(`name as title at ${at}: ${s.title}`)
+      }
+      if (s.titleFa) {
+        if (slugShaped.test(s.titleFa)) problems.push(`slug as Persian title at ${at}`)
+        if (!ARABIC_SCRIPT.test(s.titleFa)) problems.push(`no Persian in the Persian title at ${at}`)
+        if (opensWithHonorific(s.titleFa)) problems.push(`name as Persian title at ${at}: ${s.titleFa}`)
+      }
+      if (s.title && s.titleFa && s.title.trim() === s.titleFa.trim()) {
+        problems.push(`the two titles are the same at ${at}`)
+      }
     }
     expect(problems, problems.join(' | ')).toEqual([])
   })
@@ -61,10 +104,29 @@ describe('the 2026 programme', () => {
   })
 
   it('only links a talk page that exists', () => {
-    const known = new Set(edition2026.speakers.filter((s) => s.talk).map((s) => talkSlug(s)))
+    const known = new Set(allTalks.filter((t) => t.edition.slug === '2026').map((t) => t.slug))
     for (const s of programme2026.flatMap((d) => d.sessions)) {
-      if (s.speakerSlug) expect(known.has(s.speakerSlug)).toBe(true)
+      if (s.speakerSlug) expect(known.has(s.speakerSlug), s.speakerSlug).toBe(true)
     }
+  })
+
+  it('links every talk whose speaker has a page, and names a speaker on every talk', () => {
+    // A talk page exists only where an English talk title survived. Wherever one does, the
+    // programme row must link it, or the schedule silently hides a page the site already
+    // builds. This caught seven rows whose titles were backfilled from the English database.
+    const pages = new Map(
+      allTalks.filter((t) => t.edition.slug === '2026').map((t) => [bare(t.speaker.name), t.slug]),
+    )
+    const problems: string[] = []
+    for (const s of programme2026.flatMap((d) => d.sessions).filter((s) => s.kind === 'talk')) {
+      if (!s.speaker?.trim()) {
+        problems.push(`talk at ${s.start} names no speaker`)
+        continue
+      }
+      const page = pages.get(bare(s.speaker))
+      if (page && s.speakerSlug !== page) problems.push(`${s.speaker} has page ${page} but the row links ${s.speakerSlug ?? 'nothing'}`)
+    }
+    expect(problems, problems.join(' | ')).toEqual([])
   })
 })
 
@@ -116,7 +178,18 @@ describe('the 2026 team', () => {
 describe('the 2026 biographies', () => {
   it('are keyed by a talk slug on the 2026 edition', () => {
     const known = new Set(edition2026.speakers.map((s) => talkSlug(s)))
-    for (const slug of Object.keys(bios2026)) expect(known.has(slug)).toBe(true)
+    for (const slug of Object.keys(bios2026)) expect(known.has(slug), slug).toBe(true)
+  })
+
+  it('reach a page that exists, with one named exception', () => {
+    // A biography is only ever shown on a talk page, so one keyed to a speaker with no page can
+    // never appear. Exactly one is in that position: his talk title was recorded in neither
+    // language, so there is no heading to put a page under. The biography is real and kept, and
+    // it appears the moment a title does. The slug is named rather than counted, so a second
+    // speaker falling into the same gap fails this instead of hiding behind the same number.
+    const pages = new Set(allTalks.filter((t) => t.edition.slug === '2026').map((t) => t.slug))
+    const unreachable = Object.keys(bios2026).filter((slug) => !pages.has(slug))
+    expect(unreachable).toEqual(['moein-farghani'])
   })
 
   it('hold at least one paragraph wherever they exist', () => {

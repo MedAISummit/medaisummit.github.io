@@ -6,7 +6,7 @@ import DisciplineBars from '../../components/DisciplineBars.astro'
 import SectionHeading from '../../components/SectionHeading.astro'
 import Schedule from '../../components/Schedule.astro'
 import Committee from '../../components/Committee.astro'
-import { editions, talkSlug } from '../../data/editions'
+import { editions, talkSlug, hasTalkPage } from '../../data/editions'
 import { site } from '../../data/site'
 
 export function getStaticPaths() {
@@ -85,7 +85,7 @@ const editionLd: Record<string, unknown> = {
       <div class="sp-grid reveal">
         {
           edition.speakers.map((s) =>
-            s.talk ? <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${talkSlug(s)}`} /> : <SpeakerCard speaker={s} />,
+            hasTalkPage(s) ? <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${talkSlug(s)}`} /> : <SpeakerCard speaker={s} />,
           )
         }
       </div>
