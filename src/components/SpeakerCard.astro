@@ -6,6 +6,11 @@ interface Props {
   href?: string
 }
 const { speaker, href } = Astro.props
+// Twenty of the thirty six 2026 speakers sent a portrait; the rest never did. A card with no
+// avatar at all sits differently from its neighbours, so the ones without get initials in the
+// same square. Persian names derive nothing useful from their first letters, so those fall back
+// to the Latin name where there is one.
+const initials = (speaker.name.match(/\b[A-Za-z]/g) ?? []).slice(-2).join('').toUpperCase()
 const link = href ?? speaker.url
 const internal = Boolean(href)
 const Tag = link ? 'a' : 'div'
@@ -15,8 +20,12 @@ const linkAttrs = link ? (internal ? { href: link } : { href: link, target: '_bl
 <Tag class:list={['sp', link && 'is-link']} {...linkAttrs}>
   <div class="sp-head">
     {
-      speaker.image && (
+      speaker.image ? (
         <img class="sp-avatar" src={speaker.image} alt={speaker.name} width="48" height="48" loading="lazy" decoding="async" />
+      ) : (
+        <span class="sp-avatar sp-monogram" aria-hidden="true">
+          {initials}
+        </span>
       )
     }
     <div class="sp-names">
@@ -80,6 +89,15 @@ const linkAttrs = link ? (internal ? { href: link } : { href: link, target: '_bl
     flex-shrink: 0;
     border: 1px solid var(--line);
     background: var(--paper-2);
+  }
+  .sp-monogram {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
   }
   .sp-avatar + .sp-names {
     flex: 1 1 auto;

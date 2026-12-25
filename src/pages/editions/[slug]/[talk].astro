@@ -90,8 +90,12 @@ const breadcrumbLd = {
 
       <div class="th-speaker">
         {
-          speaker.image && (
+          speaker.image ? (
             <img class="th-avatar" src={speaker.image} alt={speaker.name} width="64" height="64" loading="lazy" decoding="async" />
+          ) : (
+            <span class="th-avatar th-monogram" aria-hidden="true">
+              {(speaker.name.match(/\b[A-Za-z]/g) ?? []).slice(-2).join('').toUpperCase()}
+            </span>
           )
         }
         <div>
@@ -232,6 +236,15 @@ const breadcrumbLd = {
     border: 1px solid var(--line);
     background: var(--paper-2);
     flex-shrink: 0;
+  }
+  .th-monogram {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
   }
   .th-name {
     font-family: var(--font-display);

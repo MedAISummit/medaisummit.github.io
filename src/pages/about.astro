@@ -56,6 +56,33 @@ import { site } from '../data/site'
           and were never published. There is nothing to register for and no account to sign in to.
           Anyone holding a certificate from either year can still check it here.
         </p>
+
+        <h2 id="purpose">Why the summit exists</h2>
+        <p class="about-note">
+          The two statements below are the summit's own, as they stood on its site. They are kept
+          word for word rather than rewritten.
+        </p>
+        <h3>Mission</h3>
+        <blockquote>
+          <p>
+            MedAI Summit exists to advance the science of artificial intelligence in healthcare and
+            to connect the people who shape it. We bring researchers, clinicians, students, and
+            industry innovators into one conversation across countries and disciplines, so that
+            promising tools are studied, tested, and validated before they reach patients. We keep
+            our focus on clinical evidence, on safety, and on the trust patients place in the people
+            who care for them.
+          </p>
+        </blockquote>
+        <h3>Vision</h3>
+        <blockquote>
+          <p>
+            We work toward a future in which medical AI is trustworthy, clinically validated, and
+            openly examined. We picture a global community that shares its methods freely across
+            borders, where a student in one country can learn alongside a specialist in another, and
+            where new tools are built and deployed with patients, ethics, and clinical reality at
+            the center.
+          </p>
+        </blockquote>
       </div>
 
       <aside class="panel reveal">
@@ -121,6 +148,34 @@ import { site } from '../data/site'
   }
   .prose p :global(strong) {
     color: var(--ink);
+  }
+  .prose h2 {
+    margin: 2.6rem 0 0.2rem;
+    font-size: 1.22rem;
+    letter-spacing: 0.01em;
+  }
+  .prose h3 {
+    margin: 1.8rem 0 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  /* Quoted material, so it is set apart from the archive's own prose rather than blending in. */
+  .prose blockquote {
+    margin: 0;
+    border-inline-start: 2px solid var(--line-strong);
+    padding-inline-start: 1.1rem;
+  }
+  .prose blockquote p {
+    font-size: 1.05rem;
+  }
+  /* Scoped to beat `.prose p` on specificity rather than with !important. */
+  .prose p.about-note {
+    font-size: 0.92rem;
+    color: var(--ink-faint);
   }
   .panel {
     align-self: start;
