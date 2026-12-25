@@ -6,11 +6,15 @@ interface Props {
   href?: string
 }
 const { speaker, href } = Astro.props
-// Twenty of the thirty six 2026 speakers sent a portrait; the rest never did. A card with no
+// Nineteen of the thirty six 2026 speakers have a portrait here; the rest have none. A card with no
 // avatar at all sits differently from its neighbours, so the ones without get initials in the
-// same square. Persian names derive nothing useful from their first letters, so those fall back
-// to the Latin name where there is one.
-const initials = (speaker.name.match(/\b[A-Za-z]/g) ?? []).slice(-2).join('').toUpperCase()
+// same square.
+//
+// The match must be Unicode aware. `\b[A-Za-z]` treats a non-ASCII letter as a word boundary,
+// so "Prof. Ingrid Rozylo-Kalinowska", written with its real diacritics, matched P I R y o K
+// and produced "OK" on her card. This takes any letter not preceded by a letter or a combining
+// mark, which gives P I R K, and the last two are the initials that belong to a person.
+const initials = (speaker.name.match(/(?<![\p{L}\p{M}])\p{L}/gu) ?? []).slice(-2).join('').toUpperCase()
 const link = href ?? speaker.url
 const internal = Boolean(href)
 const Tag = link ? 'a' : 'div'

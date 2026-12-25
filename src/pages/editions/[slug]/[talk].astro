@@ -94,7 +94,7 @@ const breadcrumbLd = {
             <img class="th-avatar" src={speaker.image} alt={speaker.name} width="64" height="64" loading="lazy" decoding="async" />
           ) : (
             <span class="th-avatar th-monogram" aria-hidden="true">
-              {(speaker.name.match(/\b[A-Za-z]/g) ?? []).slice(-2).join('').toUpperCase()}
+              {(speaker.name.match(/(?<![\p{L}\p{M}])\p{L}/gu) ?? []).slice(-2).join('').toUpperCase()}
             </span>
           )
         }
