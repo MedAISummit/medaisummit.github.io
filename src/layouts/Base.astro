@@ -11,9 +11,15 @@ interface Props {
   description?: string
   // Extra schema.org JSON-LD for this page (one object or several).
   jsonld?: Record<string, unknown> | Record<string, unknown>[]
+  // The archive is written in English, so that is the default. The certificate verification page
+  // also exists in Persian, because the Tehran certificates are Persian facing, and a page in
+  // Persian has to say so in its markup for a screen reader to read it correctly and for the
+  // browser to lay it out right to left.
+  lang?: string
+  dir?: 'ltr' | 'rtl'
 }
 
-const { title, description = site.description, jsonld } = Astro.props
+const { title, description = site.description, jsonld, lang = 'en', dir = 'ltr' } = Astro.props
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`
 const canonical = new URL(Astro.url.pathname, site.url).href
 const ogImage = new URL('/og.svg', site.url).href
@@ -28,7 +34,7 @@ const allLd = [...baseLd, ...pageLd]
 ---
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang={lang} dir={dir} class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

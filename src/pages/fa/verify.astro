@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro'
+import SectionHeading from '../../components/SectionHeading.astro'
+import VerifyPanel from '../../components/VerifyPanel.astro'
+import { verifyCopy } from '../../lib/verify-copy'
+
+// The Persian half of certificate verification. It is not a convenience: the Tehran book is 417 of
+// the 490 certificates and its recipients are Persian speaking, so this is the page most holders
+// will land on when they scan the code printed on their certificate.
+const copy = verifyCopy.fa
+---
+
+<Base title={copy.title} description={copy.subtitle} lang="fa" dir="rtl">
+  <section class="head">
+    <div class="container">
+      <div class="reveal">
+        <SectionHeading level="h1" title={copy.title} lede={copy.subtitle} />
+      </div>
+      <p class="switch reveal">
+        <a href={copy.otherLanguage.href}>{copy.otherLanguage.label}</a>
+      </p>
+    </div>
+  </section>
+
+  <VerifyPanel copy={copy} locale="fa" />
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+  }
+  .switch {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  .switch a {
+    color: var(--pine);
+    font-weight: 650;
+  }
+  /* Persian needs more line height than the Latin body face is set with, and no tracking at all,
+     which would break the cursive joining. */
+  :global(html[lang='fa'] body) {
+    line-height: 1.85;
+    letter-spacing: 0;
+  }
+</style>

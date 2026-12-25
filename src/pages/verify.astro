@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import VerifyPanel from '../components/VerifyPanel.astro'
+import { verifyCopy } from '../lib/verify-copy'
+
+// Where every certificate QR code points. The printed codes encode medaisummit.ir/verify and
+// medaisummit.org/verify, so those two addresses redirect here and this page answers for both
+// books. It has to keep working for as long as the certificates exist, which is why it is a
+// static page with no server behind it.
+const copy = verifyCopy.en
+---
+
+<Base title={copy.title} description={copy.subtitle}>
+  <section class="head">
+    <div class="container">
+      <div class="reveal">
+        <SectionHeading level="h1" eyebrow="Certificates" title={copy.title} lede={copy.subtitle} />
+      </div>
+      <p class="switch reveal">
+        <a href={copy.otherLanguage.href}>{copy.otherLanguage.label}</a>
+      </p>
+    </div>
+  </section>
+
+  <VerifyPanel copy={copy} locale="en" />
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+  }
+  .switch {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  .switch a {
+    color: var(--pine);
+    font-weight: 650;
+  }
+</style>

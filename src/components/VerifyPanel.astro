@@ -1,0 +1,367 @@
+---
+import type { VerifyCopy } from '../lib/verify-copy'
+import { site } from '../data/site'
+
+interface Props {
+  copy: VerifyCopy
+  locale: 'en' | 'fa'
+}
+const { copy, locale } = Astro.props
+// The result strings are handed to the browser as data rather than imported into the client
+// bundle, so one script serves both languages and the page keeps a single source for its wording.
+const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.credential, event: copy.event, locale }
+---
+
+<section class="section">
+  <div class="container narrow">
+    {/*
+      Deliberately NOT a form element. A form with no method attribute submits as GET, and on this
+      page one of the fields is a person's name. Earlier in this project a pre hydration native
+      submit put two real passwords into a URL and a server log, and the same shape here would put
+      recipient names into browser history and into the referrer sent to any later request. With no
+      form there is nothing to submit: the button and the Enter key both go through the script, and
+      nothing is ever placed in the address bar.
+    */}
+    <div class="lookup reveal" data-verify-copy={JSON.stringify(clientCopy)}>
+      <div class="field">
+        <label for="certificate-id">{copy.idLabel}</label>
+        <input
+          id="certificate-id"
+          name="certificate-id"
+          type="text"
+          dir="ltr"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="MEDAI26-A1B2C3"
+        />
+        <p class="hint">{copy.idHint}</p>
+      </div>
+
+      <div class="field">
+        <label for="recipient-name">{copy.nameLabel}</label>
+        <input id="recipient-name" name="recipient-name" type="text" autocomplete="off" spellcheck="false" />
+        <p class="hint">{copy.nameHint}</p>
+      </div>
+
+      <button id="verify-submit" class="btn btn-primary" type="button">{copy.submit}</button>
+
+      <p class="why">{copy.whyName}</p>
+
+      <noscript>
+        <p class="why noscript-note">{copy.result.brokenBody}</p>
+      </noscript>
+    </div>
+
+    {/* tabindex so the script can move focus here once an answer appears, and aria-live so a
+        screen reader announces it without the move. */}
+    <div id="verify-result" class="result" tabindex="-1" aria-live="polite" hidden></div>
+
+    <p class="owner-note reveal">{copy.ownerNote}</p>
+    <p class="reveal">
+      <a class="btn btn-ghost" href={site.contact} target="_blank" rel="noopener">{copy.contactCta}</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { normalizeCertificateId } from '../lib/certificate-id'
+  import { normalizeRecipientName } from '../lib/certificate-name'
+  import { deriveRecordAccess, openRecord } from '../lib/certificate-crypto'
+
+  const panel = document.querySelector<HTMLElement>('.lookup')
+  const idInput = document.querySelector<HTMLInputElement>('#certificate-id')
+  const nameInput = document.querySelector<HTMLInputElement>('#recipient-name')
+  const button = document.querySelector<HTMLButtonElement>('#verify-submit')
+  const box = document.querySelector<HTMLElement>('#verify-result')
+
+  if (panel && idInput && nameInput && button && box) {
+    const copy = JSON.parse(panel.dataset.verifyCopy || '{}')
+    const isFa = copy.locale === 'fa'
+    const busyLabel = button.dataset.busy || button.textContent || ''
+
+    // A scanned QR code carries the id in the query string. The name is never read from or written
+    // to the URL, so a result cannot be shared by link, which is the intended trade.
+    const fromUrl = new URLSearchParams(location.search).get('id')
+    if (fromUrl) {
+      idInput.value = fromUrl
+      nameInput.focus()
+    }
+
+    const el = (tag: string, cls?: string, text?: string) => {
+      const node = document.createElement(tag)
+      if (cls) node.className = cls
+      if (text) node.textContent = text
+      return node
+    }
+
+    const row = (label: string, build: (dd: HTMLElement) => void) => {
+      const wrap = el('div', 'row')
+      wrap.append(el('dt', undefined, label))
+      const dd = el('dd')
+      build(dd)
+      wrap.append(dd)
+      return wrap
+    }
+
+    const show = (tone: 'good' | 'bad', title: string, body: string, record?: any) => {
+      box.textContent = ''
+      box.className = `result ${tone}`
+      box.append(el('h2', undefined, title))
+      box.append(el('p', 'body', body))
+
+      if (record) {
+        const dl = el('dl', 'details')
+        const shown = isFa && record.nameFa ? record.nameFa : record.name
+        dl.append(row(copy.fields.recipient, (dd) => dd.append(el('span', 'name', shown))))
+
+        const cred = copy.credential[record.credential]
+        if (cred) {
+          dl.append(
+            row(copy.fields.credential, (dd) => {
+              dd.append(el('span', undefined, cred.kind))
+              // The qualifier sits in its own element rather than after a separator character,
+              // which keeps the typographic marks this project bans off the rendered page.
+              if (cred.qualifier) dd.append(el('span', 'soft', cred.qualifier))
+            }),
+          )
+        }
+
+        if (record.roleTitle || record.roleDetail) {
+          dl.append(
+            row(copy.fields.role, (dd) => {
+              // dir auto because a role line is written in English on a page that may be running
+              // right to left, and the first strong character should decide its direction.
+              dd.setAttribute('dir', 'auto')
+              if (record.roleTitle) dd.append(el('span', undefined, record.roleTitle))
+              if (record.roleDetail) dd.append(el('span', 'soft', record.roleDetail))
+            }),
+          )
+        }
+
+        dl.append(
+          row(copy.fields.event, (dd) => {
+            dd.append(el('span', undefined, copy.event.title))
+            dd.append(el('span', 'soft', copy.event.dates))
+          }),
+        )
+        dl.append(
+          row(copy.fields.certificateId, (dd) => {
+            const code = el('span', 'mono', record.id)
+            code.setAttribute('dir', 'ltr')
+            dd.append(code)
+          }),
+        )
+        dl.append(
+          row(copy.fields.status, (dd) =>
+            dd.append(
+              el('span', undefined, record.status === 'revoked' ? copy.fields.statusRevoked : copy.fields.statusValid),
+            ),
+          ),
+        )
+        box.append(dl)
+      }
+
+      box.hidden = false
+      box.focus()
+    }
+
+    const verify = async () => {
+      const id = normalizeCertificateId(idInput.value)
+      if (!id) {
+        show('bad', copy.result.malformedTitle, copy.result.malformedBody)
+        return
+      }
+      const name = normalizeRecipientName(nameInput.value)
+      if (!name) {
+        show('bad', copy.result.unconfirmedTitle, copy.result.unconfirmedBody)
+        return
+      }
+      if (!globalThis.crypto?.subtle) {
+        show('bad', copy.result.brokenTitle, copy.result.brokenBody)
+        return
+      }
+
+      button.disabled = true
+      button.textContent = busyLabel
+      try {
+        const { lookup, key } = await deriveRecordAccess(id, name)
+        const res = await fetch(`/v/${lookup}.json`, { cache: 'no-store' })
+        // A missing record and a name that does not match are the same answer here, on purpose:
+        // the page cannot tell them apart, and it must not imply a forgery when somebody has
+        // simply spelled a name differently from the paper.
+        if (!res.ok) {
+          show('bad', copy.result.unconfirmedTitle, copy.result.unconfirmedBody)
+          return
+        }
+        const record = await openRecord(key, await res.json())
+        if (!record) {
+          show('bad', copy.result.unconfirmedTitle, copy.result.unconfirmedBody)
+          return
+        }
+        if (record.status === 'revoked') {
+          show('bad', copy.result.revokedTitle, copy.result.revokedBody, record)
+          return
+        }
+        show('good', copy.result.validTitle, copy.result.validBody, record)
+      } catch {
+        show('bad', copy.result.brokenTitle, copy.result.brokenBody)
+      } finally {
+        button.disabled = false
+        button.textContent = busyLabel
+      }
+    }
+
+    button.dataset.busy = button.textContent || ''
+    button.addEventListener('click', verify)
+    for (const input of [idInput, nameInput]) {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          void verify()
+        }
+      })
+    }
+  }
+</script>
+
+<style>
+  .lookup {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    display: grid;
+    gap: 1.4rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.5rem;
+  }
+  label {
+    font-weight: 650;
+    font-size: 0.95rem;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+  }
+  #certificate-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  input:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 1px;
+  }
+  .hint,
+  .why {
+    color: var(--ink-faint);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .why {
+    border-top: 1px solid var(--line);
+    padding-top: 1.1rem;
+  }
+  .noscript-note {
+    border-top: 0;
+    padding-top: 0;
+    color: var(--amber);
+  }
+  #verify-submit {
+    justify-self: start;
+  }
+
+  .result {
+    margin-top: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--card);
+  }
+  .result:focus {
+    outline: none;
+  }
+  .result.good {
+    border-color: color-mix(in srgb, var(--pine) 45%, var(--line));
+    background: var(--pine-soft);
+  }
+  .result.bad {
+    border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+    background: var(--amber-soft);
+  }
+  .result h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    font-weight: 600;
+    margin: 0;
+  }
+  .result .body {
+    margin: 0.6rem 0 0;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .details {
+    display: grid;
+    gap: 1rem;
+    margin: 1.6rem 0 0;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .details dt {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .details dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  .details .name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .details .soft {
+    color: var(--ink-faint);
+  }
+  .details .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 650;
+  }
+  .owner-note {
+    margin-top: 1.6rem;
+    color: var(--ink-faint);
+    font-size: 0.86rem;
+    line-height: 1.7;
+  }
+
+  @media (min-width: 640px) {
+    .details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .row.wide {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
