@@ -5,10 +5,11 @@ import Stats from '../components/Stats.astro'
 import EditionTimeline from '../components/EditionTimeline.astro'
 import SpeakerCard from '../components/SpeakerCard.astro'
 import { site } from '../data/site'
-import { pastEditions, editions, speakerSlug } from '../data/editions'
+import { pastEditions, editions, talkSlug } from '../data/editions'
 
 const latest = pastEditions[0]
-const featured = latest ? latest.speakers.slice(0, 6) : []
+// Only speakers who have a talk page to link to, so none of these cards is a dead end.
+const featured = latest ? latest.speakers.filter((s) => s.talk).slice(0, 6) : []
 const totalSpeakers = editions.reduce((n, e) => n + e.speakers.length, 0)
 const audience = latest ? latest.disciplines.slice(0, 5) : []
 const institutions = [
@@ -108,7 +109,7 @@ const institutions = [
             </a>
           </div>
           <div class="grid reveal">
-            {featured.map((s) => <SpeakerCard speaker={s} href={`/editions/${latest.slug}/${speakerSlug(s.name)}`} />)}
+            {featured.map((s) => <SpeakerCard speaker={s} href={`/editions/${latest.slug}/${talkSlug(s)}`} />)}
           </div>
         </div>
       </section>

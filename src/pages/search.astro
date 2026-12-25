@@ -11,7 +11,7 @@ for (const { edition, speaker, slug } of allTalks) {
   index.push({
     type: 'Talk',
     title: speaker.talk,
-    sub: `${speaker.name}, ${speaker.affiliation}`,
+    sub: [speaker.name, speaker.affiliation].filter(Boolean).join(', '),
     url: `/editions/${edition.slug}/${slug}`,
     text: [speaker.talk, speaker.talkFa, speaker.name, speaker.nameFa, speaker.affiliation, `${edition.title} ${edition.year}`]
       .filter(Boolean)

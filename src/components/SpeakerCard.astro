@@ -21,11 +21,11 @@ const linkAttrs = link ? (internal ? { href: link } : { href: link, target: '_bl
     }
     <div class="sp-names">
       <p class="sp-name">{speaker.name}</p>
-      {speaker.nameFa && <p class="sp-name-fa" dir="rtl">{speaker.nameFa}</p>}
+      {speaker.nameFa && speaker.nameFa !== speaker.name && <p class="sp-name-fa" dir="rtl">{speaker.nameFa}</p>}
     </div>
-    <span class="chip">{speaker.affiliation}</span>
+    {speaker.affiliation && <span class="chip">{speaker.affiliation}</span>}
   </div>
-  <p class="sp-talk">{speaker.talk}</p>
+  {speaker.talk && <p class="sp-talk">{speaker.talk}</p>}
   {speaker.talkFa && <p class="sp-talk-fa" dir="rtl">{speaker.talkFa}</p>}
   {
     link && (
@@ -65,6 +65,12 @@ const linkAttrs = link ? (internal ? { href: link } : { href: link, target: '_bl
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.6rem 0.75rem;
+    /* Flex items default to not shrinking below their content, which is how a long affiliation
+       widened the page rather than wrapping. */
+    min-width: 0;
+  }
+  .sp-head > * {
+    min-width: 0;
   }
   .sp-avatar {
     width: 48px;

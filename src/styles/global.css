@@ -265,6 +265,12 @@ h3,
   background: var(--pine-soft);
   color: var(--pine-deep);
   border: 1px solid var(--line);
+  /* A chip sizes to its content, and some affiliations are a full job title rather than an
+     institution. Without these the longest one was 395px wide in a 380px viewport and pushed the
+     whole page sideways. It wraps to a second line instead. */
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 [data-theme='dark'] .chip {

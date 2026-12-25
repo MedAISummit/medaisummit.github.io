@@ -28,13 +28,17 @@ function sourceFiles(): string[] {
 }
 
 // English-authored data strings (Persian fields are left alone).
+//
+// Speaker names, affiliations and talk titles are deliberately NOT included. They are quoted from
+// the event, not written here, and one real 2026 talk title contains a word on the list below.
+// Editing a speaker's title to satisfy a house style rule would misquote them, so the rule covers
+// the copy this site authors and stops there.
 const dataStrings: string[] = []
 for (const e of editions) {
-  dataStrings.push(e.title, e.dates, e.tagline, e.summary)
+  dataStrings.push(e.title, e.dates, e.tagline, e.summary, e.recordingsNote ?? '')
   e.stats.forEach((s) => dataStrings.push(s.label))
   e.disciplines.forEach((d) => dataStrings.push(d.name))
   e.countries.forEach((c) => dataStrings.push(c))
-  e.speakers.forEach((s) => dataStrings.push(s.name, s.affiliation, s.talk))
 }
 dataStrings.push(site.name, site.tagline, site.description)
 site.socials.forEach((s) => dataStrings.push(s.label))

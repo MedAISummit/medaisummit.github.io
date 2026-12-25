@@ -4,7 +4,7 @@ import Stats from '../../components/Stats.astro'
 import SpeakerCard from '../../components/SpeakerCard.astro'
 import DisciplineBars from '../../components/DisciplineBars.astro'
 import SectionHeading from '../../components/SectionHeading.astro'
-import { editions, speakerSlug } from '../../data/editions'
+import { editions, talkSlug } from '../../data/editions'
 import { site } from '../../data/site'
 
 export function getStaticPaths() {
@@ -36,7 +36,7 @@ const editionLd: Record<string, unknown> = {
   performer: edition.speakers.map((s) => ({
     '@type': 'Person',
     name: s.name,
-    affiliation: { '@type': 'Organization', name: s.affiliation },
+    ...(s.affiliation ? { affiliation: { '@type': 'Organization', name: s.affiliation } } : {}),
   })),
 }
 ---
@@ -81,19 +81,27 @@ const editionLd: Record<string, unknown> = {
         <SectionHeading index="01" eyebrow="Programme" title="Speakers and talks" lede="Each talk has its own page. Names appear in English and Persian." />
       </div>
       <div class="sp-grid reveal">
-        {edition.speakers.map((s) => <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${speakerSlug(s.name)}`} />)}
+        {
+          edition.speakers.map((s) =>
+            s.talk ? <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${talkSlug(s)}`} /> : <SpeakerCard speaker={s} />,
+          )
+        }
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container who">
-      <div class="who-col reveal">
-        <SectionHeading index="02" eyebrow="Who came" title="Participants by field" />
-        <div class="who-body">
-          <DisciplineBars disciplines={edition.disciplines} />
-        </div>
-      </div>
+      {
+        edition.disciplines.length > 0 && (
+          <div class="who-col reveal">
+            <SectionHeading index="02" eyebrow="Who came" title="Participants by field" />
+            <div class="who-body">
+              <DisciplineBars disciplines={edition.disciplines} />
+            </div>
+          </div>
+        )
+      }
       <div class="who-col reveal">
         <SectionHeading index="03" eyebrow="Reach" title="Countries" />
         <ul class="countries who-body">
@@ -101,12 +109,16 @@ const editionLd: Record<string, unknown> = {
         </ul>
         <div class="rec">
           <h3>Recordings and materials</h3>
-          <p>Every session was recorded and subtitled in English. Slides and handouts are available on request.</p>
+          {edition.recordingsNote && <p>{edition.recordingsNote}</p>}
           <div class="rec-actions">
-            <a href={site.youtube} class="btn btn-primary" target="_blank" rel="noopener">
-              Watch the talks
-              <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
+            {
+              edition.recordingsUrl && (
+                <a href={edition.recordingsUrl} class="btn btn-primary" target="_blank" rel="noopener">
+                  Watch the talks
+                  <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
+              )
+            }
             {
               edition.contentUrl && (
                 <a href={edition.contentUrl} class="btn btn-ghost" target="_blank" rel="noopener">

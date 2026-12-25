@@ -6,8 +6,15 @@
 export interface Speaker {
   name: string
   nameFa?: string
-  affiliation: string
-  talk: string
+  // The URL slug for this speaker's talk page. Set it when the name is not written in Latin
+  // script, because a slug derived from Persian letters comes out empty. These values are the
+  // ones the summit's own database used, not a transliteration invented here.
+  slug?: string
+  // Not every speaker's affiliation was recorded, and inventing one is worse than omitting it.
+  affiliation?: string
+  // The talk title in English. Absent where only a Persian title was recorded, in which case the
+  // speaker still appears in the list but has no talk page of their own.
+  talk?: string
   talkFa?: string
   url?: string
   // Optional square headshot dropped into public/, e.g. '/speakers/faghani.jpg'.
@@ -48,6 +55,10 @@ export interface Edition {
   countries: string[]
   speakers: Speaker[]
   contentUrl?: string
+  // What happened to this edition's recordings, in this edition's own terms.
+  recordingsNote?: string
+  // Where the recordings can be watched, when they are public. Omitted when they are not.
+  recordingsUrl?: string
   // Optional wide key visual dropped into public/, e.g. '/editions/2025.jpg'.
   poster?: string
 }
@@ -55,6 +66,72 @@ export interface Edition {
 const tg = (n: number) => `https://t.me/MedAISummit/${n}`
 
 export const editions: Edition[] = [
+  {
+    slug: '2026',
+    number: 2,
+    year: 2026,
+    jalaliYear: '۱۴۰۵',
+    title: 'Second Edition',
+    dates: '28 to 30 October 2026',
+    startDate: '2026-10-28',
+    endDate: '2026-10-30',
+    format: 'Hybrid',
+    status: 'past',
+    tagline: 'Three days on artificial intelligence in medicine, online and in Tehran.',
+    summary:
+      'The second MedAI Summit ran from 28 to 30 October 2026, online and with an in person track in Tehran. It carried 32 talks across three days, given by 35 speakers from Mayo Clinic, Stanford University School of Medicine, Karolinska Institute, University College London Hospitals, St. Jude Children\'s Research Hospital, the universities of Oslo, Bern, Alberta and British Columbia, and several Iranian medical universities. 449 people registered, and 490 certificates were issued to participants, speakers and the organising team.',
+    stats: [
+      { value: '449', label: 'Registered participants' },
+      { value: '32', label: 'Talks' },
+      { value: '35', label: 'Speakers' },
+      { value: '490', label: 'Certificates issued' },
+    ],
+    // Only the countries that registrations actually recorded. Thirty five of the paid
+    // registrations on the Persian site left the field empty, so this is a floor, not a total.
+    countries: ['Iran', 'Pakistan', 'Germany', 'Turkey', 'Qatar', 'Egypt', 'Ghana', 'Afghanistan'],
+    // No survey of fields of study was run for this edition, so there is nothing to chart. An
+    // invented breakdown would look exactly like a real one, which is the reason this is empty.
+    disciplines: [],
+    recordingsNote:
+      'The talks were recorded and shared privately with the people who registered for them. They are not published here, and that access is now closed.',
+    speakers: [
+      { name: 'Ahmad Taherkhani', nameFa: 'احمد طاهرخانی', slug: 'ahmad-taherkhani', affiliation: 'Homeca', talkFa: 'پنل گفت‌و‌گو - چرا سلامت دیجیتال هنوز اون‌قدر که باید رشد نکرده؟' },
+      { name: 'Hamed Azizi', nameFa: 'حامد عزیزی', slug: 'hamed-azizi', affiliation: 'Asanism', talkFa: 'پنل گفت‌و‌گو - روی تاریک و واقعی کارآفرینی' },
+      { name: 'Moein Farghani', nameFa: 'معین فرقانی', slug: 'moein-farghani', affiliation: 'DoctorNext' },
+      { name: 'Sina Moradi', nameFa: 'سینا مرادی', slug: 'sina-moradi', affiliation: 'Summit' },
+      { name: 'Dr. Bradley Erickson', nameFa: 'دکتر بردلی اریکسون', slug: 'bradley-erickson', affiliation: 'Mayo AI Lab', talk: 'Research Ideas that make great grant proposals are not always good products and vice versa', talkFa: 'ایده‌های پژوهشی که پروپوزال‌های عالی می‌سازند، همیشه محصولات خوبی نیستند و برعکس' },
+      { name: 'Dr. Elham Mahmoudi', nameFa: 'دکتر الهام محمودی', slug: 'elham-mahmoudi', affiliation: 'Adjunct Assistant Professor at Mayo Clinic', talk: 'When AI Joins the Care Team: Rethinking the Future of Clinical Practice', talkFa: 'وقتی هوش مصنوعی به تیم درمان می‌پیوندد: بازاندیشی در آیندهٔ طبابت بالینی' },
+      { name: 'Eng. Abolfazl Sajedi', nameFa: 'مهندس ابوالفضل ساجدی', slug: 'abolfazl-sajedi', affiliation: 'Paziresh24', talk: 'Leadership in Health-tech', talkFa: 'رهبری در حوزهٔ سلامت دیجیتال' },
+      { name: 'Dr. Alaa El-Hussuna', nameFa: 'دکتر علاء الحسّونه', slug: 'alaa-el-hu', affiliation: 'Aalborg University, Denmark', talk: 'Modelling Surgical Intervention', talkFa: 'مدل‌سازی مداخلات جراحی' },
+      { name: 'Dr. Mauricio Reyes', nameFa: 'دکتر ماوریسیو ریس', slug: 'mauricio-reyes', affiliation: 'University of Bern', talk: 'Revamping Medical Imaging AI with the 3R\'s of Clinical AI', talkFa: 'نوسازی هوش مصنوعیِ تصویربرداری پزشکی با سه‌گانهٔ R در هوش مصنوعی بالینی' },
+      { name: 'Dr. Shahriar Faghani', nameFa: 'دکتر شهریار فغانی', slug: 'shahriar-faghani', affiliation: 'Adjunct Assistant Professor of Radiology, Mayo Clinic', talk: 'Rapid Fire Updates in Al!', talkFa: 'مرور سریع تحولات هوش مصنوعی: چه چیزهایی جدیدند، چه چیزهایی اهمیت دارند و قدم بعدی چیست؟' },
+      { name: 'Dr. Joobin Khadamy', nameFa: 'دکتر ژوبین خادمی', slug: 'joobin-khadamy', affiliation: 'Karolinska Institute', talk: 'AI-Augmented Scientific Ecosystems: Redefining Medical Conferences', talkFa: 'اکوسیستم‌های علمیِ تقویت‌شده با هوش مصنوعی: بازتعریف کنفرانس‌های پزشکی' },
+      { name: 'دکتر پاول یی', slug: 'paul-yi', affiliation: 'St. Jude Children’s Research Hospital, USA', talk: 'Beyond AUROC: Evaluating the Performance, Trustworthiness, and Clinical Utility of AI in Radiology', talkFa: 'فراتر از AUROC: ارزیابی عملکرد، اعتمادپذیری و کاربرد بالینی هوش مصنوعی در رادیولوژی' },
+      { name: 'دکتر اینگرید روژیلو-کالینوفسکا', slug: 'ngrid-ryo-kalinowska', affiliation: 'Full Professor, Medical University of Lublin', talk: 'Artificial Intelligence in Dentomaxillofacial Radiology: From Algorithms to Clinical Decision-Making', talkFa: 'هوش مصنوعی در رادیولوژی دنتومکزیلوفاسیال: از الگوریتم‌ها تا تصمیم‌گیری بالینی' },
+      { name: 'دکتر پریسا سلطانی', slug: 'parisa-soltani', talkFa: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران' },
+      { name: 'Dr. Ali Ganjizadeh', nameFa: 'دکتر علی گنجی‌زاده', slug: 'ali-ganjizadeh', affiliation: 'HOPPR', talk: 'The model is not the hard part.', talkFa: 'مدل، بخش سخت ماجرا نیست.' },
+      { name: 'Dr. Mahdi Tavakoli', nameFa: 'دکتر مهدی توکلی', slug: 'mahdi-tavakoli', affiliation: 'University of Alberta', talk: 'From Shared Autonomy to Learned Autonomy in Surgical Robotics', talkFa: 'از خودمختاری مشترک تا خودمختاری آموخته‌شده در رباتیک جراحی' },
+      { name: 'Dr. Vahid Seifi', nameFa: 'دکتر وحید سیفی', slug: 'vahid-seifi', affiliation: 'Swiss Olympic Medical Center, Lausanne', talk: 'AI in injury prevention in professional Athletes', talkFa: 'هوش مصنوعی در پیشگیری از آسیب در ورزشکاران حرفه‌ای' },
+      { name: 'Dr. Fatemeh Ghorbani', nameFa: 'دکتر فاطمه قربانی', slug: 'fatemeh-ghorbani', affiliation: 'Shahid Beheshti University of Medical Sciences', talk: 'The AI revolution in the pharmaceutical industry', talkFa: 'انقلاب هوش مصنوعی در صنعت دارو' },
+      { name: 'Dr. Hamed Tabatabaei Ghomi', nameFa: 'دکتر حامد طباطبایی قمی', slug: 'hamed-tabatabaei-ghomi', affiliation: 'Optibrium, Cambridge (UK)', talk: 'AI-Powered Antibody Design', talkFa: 'طراحی پادتن با کمک هوش مصنوعی' },
+      { name: 'دکتر سپهر فکرآزاد', slug: 'sepehr-fekrazad', affiliation: 'Massachusetts Eye and Ear Infirmary', talk: 'From Data to Decisions: Multimodal AI for Personalized Glaucoma Care', talkFa: 'از داده تا تصمیم: هوش مصنوعی چندوجهی برای مراقبت شخصی‌سازی‌شده از بیماران مبتلا به گلوکوم' },
+      { name: 'Dr. Hakan Amasya', nameFa: 'دکتر هاکان آماسیا', slug: 'hakan-amasya', affiliation: 'Istanbul University-Cerrahpaşa', talk: 'AI in Dental Care: Current Applications and Future Directions', talkFa: 'هوش مصنوعی در دندان‌پزشکی: کاربردهای کنونی و مسیرهای آینده' },
+      { name: 'Dr. Ahmadreza Zarifian', nameFa: 'دکتر احمدرضا ظریفیان', slug: 'ahmadreza-zarifian', affiliation: 'University College London Hospitals', talkFa: 'پاتولوژی محاسباتی در مسیر تشخیص سرطان: از تشخیص تومور تا طبقه‌بندی مولکولی' },
+      { name: 'دکتر آذر کاظمی', slug: 'azar-kazemi', talkFa: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین' },
+      { name: 'Dr. Arman Rahmim', nameFa: 'دکتر آرمان رحمیم', slug: 'arman-rahmim', affiliation: 'University of British Columbia, Canada', talk: 'Towards Trustworthy Medical Imaging AI Ecosystems for Bedside Impact: Medical Imaging AI Needs Serious Rethinking & Redoing!', talkFa: 'به‌سوی اکوسیستم‌های قابل‌اعتماد هوش مصنوعی در تصویربرداری پزشکی برای اثرگذاری بالینی: هوش مصنوعیِ تصویربرداری پزشکی به بازاندیشی و بازسازی جدی نیاز دارد!' },
+      { name: 'دکتر امیررضا مهبد', slug: 'amirreza-mahbod', affiliation: 'Danube Private University', talk: 'Nuclei Instance Segmentation in Digital Pathology: A Comprehensive End-to-End AI Pipeline', talkFa: 'سگمنتیشن نمونه‌ای هسته‌های سلولی در پاتولوژی دیجیتال: یک خط لوله جامع AI از ابتدا تا انتها' },
+      { name: 'دکتر حمیدرضا سلیقه‌راد', slug: 'hamidreza-saligherad', talkFa: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا نورو ایمیجینگ دقیق' },
+      { name: 'Dr. Fatemeh Hajipour', nameFa: 'دکتر فاطمه حاجی‌پور', slug: 'fatemeh-hajipour', affiliation: 'Parsian Pharmaceutical co.', talk: 'How Artificial Intelligence Is Transforming the Pharmaceutical Value Chain from Molecules to Patients', talkFa: 'چگونه هوش مصنوعی زنجیرهٔ ارزش دارو را از مولکول تا بیمار دگرگون می‌کند' },
+      { name: 'Dr. Abbas Tariverdi', nameFa: 'دکتر عباس تاری‌وردی', slug: 'abbas-tariverdi', affiliation: 'University of Oslo', talk: 'AI-Native Agents in Rehabilitation Medicine: Clinical Recall, Differential Diagnosis and Red-Flag Detection', talkFa: 'عامل‌های ذاتاً مبتنی بر هوش مصنوعی در طب توان‌بخشی: یادآوری بالینی، تشخیص افتراقی و شناسایی علائم هشدار' },
+      { name: 'دکتر امانوئیل کارامپینیس', slug: 'emanoel', talkFa: 'هوش مصنوعی در پوست و مو: از اولین کاربردها تا آینده تشخیص و درمان' },
+      { name: 'دکتر حمیدرضا مراتب', slug: 'hamid-marateb', talkFa: 'اعتماد به هوش مصنوعی در پزشکی قلب: مسیر هوش مصنوعی از نوار قلب تا بالین' },
+      { name: 'دکتر علی نوروزی', slug: 'ali-nowroozi', affiliation: 'Stanford University School of Medicine', talk: 'Applications of AI in Radiology in the Era of VLMs and AI Agents', talkFa: 'کاربردهای AI در رادیولوژی در عصر VLMها و Agentها' },
+      { name: 'دکتر علی فتحی جوزدانی', slug: 'ali-fathi', talkFa: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی' },
+      { name: 'دکتر سید محمد ایوب‌زاده', slug: 'mohammad-ayyob', talkFa: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟' },
+      { name: 'Dr. Sajjad Gharaghani', nameFa: 'دکتر سجاد قرقانی', slug: 'sajjad-gharaghani', affiliation: 'Associate Professor of Bioinformatics and AI-Driven Drug Design', talk: 'From Drug Discovery to Precision Medicine: How Artificial Intelligence Is Changing the Future of Medicine', talkFa: 'از کشف دارو تا پزشکی دقیق: هوش مصنوعی چگونه آیندهٔ پزشکی را دگرگون می‌کند؟' },
+      { name: 'Dr. Jafar Zamani', nameFa: 'دکتر جعفر زمانی', slug: 'jafar-zamani', affiliation: 'Stanford University School of Medicine', talk: 'Multimodal AI for Predicting Alzheimer\'s Disease Pathology', talkFa: 'هوش مصنوعی چندوجهی برای پیش‌بینی آسیب‌شناسی بیماری آلزایمر' },
+    ],
+  },
   {
     slug: '2025',
     number: 1,
@@ -70,6 +147,9 @@ export const editions: Edition[] = [
     summary:
       'The first MedAI Summit ran online on 30 and 31 October 2025. More than 500 participants from Iran, Colombia, India and Tajikistan joined 16 talks and workshops over two days, with speakers from Mayo Clinic, the World Health Organization, the Icahn School of Medicine at Mount Sinai and four Iranian medical universities. Every session was recorded, subtitled in English and shared with handouts, and it all stays available for anyone who joins later.',
     contentUrl: 'https://t.me/medaisummit_admin',
+    recordingsNote:
+      'Every session was recorded and subtitled in English. Slides and handouts are available on request.',
+    recordingsUrl: 'https://www.youtube.com/@medaisummit',
     stats: [
       { value: '500+', label: 'Participants' },
       { value: '16', label: 'Talks and workshops' },
@@ -117,7 +197,7 @@ export const getEdition = (slug: string) => editions.find((e) => e.slug === slug
 
 /** Distinct institutions across every edition, for the home page. */
 export const allAffiliations = Array.from(
-  new Set(editions.flatMap((e) => e.speakers.map((s) => s.affiliation))),
+  new Set(editions.flatMap((e) => e.speakers.map((s) => s.affiliation).filter((a): a is string => Boolean(a)))),
 )
 
 /** A URL-safe slug from a speaker's name, honorifics dropped. */
@@ -128,21 +208,38 @@ export const speakerSlug = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
+/**
+ * The slug to use in a talk URL. A recorded slug wins, because deriving one from a name written in
+ * Persian letters yields an empty string, and twelve of the 2026 speakers are recorded that way.
+ */
+export const talkSlug = (speaker: Speaker) => speaker.slug || speakerSlug(speaker.name)
+
+/** A speaker who has an English talk title, which is what a talk page needs to exist. */
+export type SpeakingSpeaker = Speaker & { talk: string }
+
 export interface Talk {
   edition: Edition
-  speaker: Speaker
+  speaker: SpeakingSpeaker
   slug: string
 }
 
-/** Every talk across all editions, flattened, each with its own slug. */
+/**
+ * Every talk across all editions, flattened, each with its own slug.
+ *
+ * Only speakers whose talk title was recorded in English are here, because this list is what
+ * generates the talk pages and a page whose heading is blank is worse than no page. Those speakers
+ * still appear in their edition's speaker list.
+ */
 export const allTalks: Talk[] = editions.flatMap((e) =>
-  e.speakers.map((speaker) => ({ edition: e, speaker, slug: speakerSlug(speaker.name) })),
+  e.speakers
+    .filter((speaker): speaker is SpeakingSpeaker => Boolean(speaker.talk))
+    .map((speaker) => ({ edition: e, speaker, slug: talkSlug(speaker) })),
 )
 
 /** Resolve one talk from an edition slug and a talk slug. */
-export const getTalk = (editionSlug: string, talkSlug: string): Talk | undefined => {
+export const getTalk = (editionSlug: string, slug: string): Talk | undefined => {
   const edition = getEdition(editionSlug)
   if (!edition) return undefined
-  const speaker = edition.speakers.find((s) => speakerSlug(s.name) === talkSlug)
-  return speaker ? { edition, speaker, slug: talkSlug } : undefined
+  const speaker = edition.speakers.find((s): s is SpeakingSpeaker => Boolean(s.talk) && talkSlug(s) === slug)
+  return speaker ? { edition, speaker, slug } : undefined
 }

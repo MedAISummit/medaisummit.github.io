@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro'
 import SpeakerCard from '../../../components/SpeakerCard.astro'
-import { allTalks, speakerSlug, type Talk } from '../../../data/editions'
+import { allTalks, talkSlug, type Talk } from '../../../data/editions'
 import { site } from '../../../data/site'
 
 export function getStaticPaths() {
@@ -20,7 +20,8 @@ const ytId = (v?: string) => {
 }
 const videoId = ytId(speaker.video)
 
-const siblings = edition.speakers.filter((s) => s !== speaker).slice(0, 3)
+// Only speakers who have a talk page of their own, or these cards link to pages that do not exist.
+const siblings = edition.speakers.filter((s) => s !== speaker && s.talk).slice(0, 3)
 const canonical = new URL(`/editions/${edition.slug}/${talk.slug}`, site.url).href
 
 const eventLd: Record<string, unknown> = {
@@ -35,7 +36,7 @@ const eventLd: Record<string, unknown> = {
   performer: {
     '@type': 'Person',
     name: speaker.name,
-    affiliation: { '@type': 'Organization', name: speaker.affiliation },
+    ...(speaker.affiliation ? { affiliation: { '@type': 'Organization', name: speaker.affiliation } } : {}),
   },
   superEvent: { '@type': 'Event', name: `${edition.title}, ${edition.year}` },
   url: canonical,
@@ -45,7 +46,7 @@ if (videoId) {
   eventLd.recordedIn = {
     '@type': 'VideoObject',
     name: speaker.talk,
-    description: speaker.abstract ?? `${speaker.name}, ${speaker.affiliation}. ${edition.title}, ${edition.year}.`,
+    description: speaker.abstract ?? `${[speaker.name, speaker.affiliation].filter(Boolean).join(', ')}. ${edition.title}, ${edition.year}.`,
     embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
     thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
   }
@@ -64,7 +65,7 @@ const breadcrumbLd = {
 
 <Base
   title={speaker.talk}
-  description={`${speaker.name}, ${speaker.affiliation}. A talk from ${edition.title}, ${edition.year} of MedAI Summit.`}
+  description={`${[speaker.name, speaker.affiliation].filter(Boolean).join(', ')}. A talk from ${edition.title}, ${edition.year} of MedAI Summit.`}
   jsonld={[eventLd, breadcrumbLd]}
 >
   <section class="th-hero">
@@ -87,7 +88,7 @@ const breadcrumbLd = {
         <div>
           <p class="th-name">{speaker.name}</p>
           {speaker.nameFa && <p class="th-name-fa" dir="rtl">{speaker.nameFa}</p>}
-          <span class="chip">{speaker.affiliation}</span>
+          {speaker.affiliation && <span class="chip">{speaker.affiliation}</span>}
         </div>
       </div>
     </div>
@@ -145,7 +146,7 @@ const breadcrumbLd = {
           </div>
           <div class="grid">
             {siblings.map((s) => (
-              <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${speakerSlug(s.name)}`} />
+              <SpeakerCard speaker={s} href={`/editions/${edition.slug}/${talkSlug(s)}`} />
             ))}
           </div>
         </div>
