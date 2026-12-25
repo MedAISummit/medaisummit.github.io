@@ -25,10 +25,20 @@ describe('the 2026 programme', () => {
     }
   })
 
-  it('never leaves a database slug showing as a title', () => {
-    const slugShaped = /^[a-z0-9]+(-[a-z0-9]+)+$/
-    const bad = programme2026.flatMap((d) => d.sessions).filter((s) => slugShaped.test(s.title))
-    expect(bad.map((s) => s.title)).toEqual([])
+  it('shows a real English title, not a slug, a repeat of the Persian, or a name', () => {
+    // The Persian database left a speaker slug in the title field wherever the title was never
+    // entered, and its English rows are patchy. English titles therefore come from the .org
+    // database, which was the English site. Each of these three shapes was a real defect:
+    // a bare slug, the Persian line printed twice, and the speaker's name standing in.
+    const slugShaped = /^[a-z0-9]+(-[a-z0-9]+)*$/
+    const problems: string[] = []
+    for (const s of programme2026.flatMap((d) => d.sessions)) {
+      if (!s.title?.trim()) problems.push(`empty title at ${s.start}`)
+      else if (slugShaped.test(s.title)) problems.push(`slug as title: ${s.title}`)
+      else if (s.title.trim() === s.titleFa.trim()) problems.push(`title repeats the Persian: ${s.title}`)
+      else if (s.speaker && s.title.trim() === s.speaker.trim()) problems.push(`name as title: ${s.title}`)
+    }
+    expect(problems, problems.join(' | ')).toEqual([])
   })
 
   it('runs each session forwards and inside one Tehran day', () => {
@@ -79,10 +89,23 @@ describe('the 2026 team', () => {
     expect(edition2026.committee).toBe(committee2026)
   })
 
-  it('names every member', () => {
+  it('names every member of all three groups', () => {
+    // The advisory board was live on the old page: the SHOW_ADVISORS flag was true.
+    expect(committee2026.map((c) => c.key)).toEqual(['advisory', 'organizing', 'executive'])
     const members = committee2026.flatMap((c) => c.members)
-    expect(members).toHaveLength(32)
+    expect(members).toHaveLength(37)
     for (const m of members) expect(m.name.trim()).not.toBe('')
+  })
+
+  it('falls back to the Persian name for exactly the four who have no English one', () => {
+    // Four organizing members have no English locale row. The contribution certificates carry
+    // Latin names but no Persian ones, so there is nothing to join on, and transliterating a
+    // person's name from Persian is how you credit the wrong person. The Persian name stands
+    // until the owner supplies the spellings. This count is pinned so it cannot grow unnoticed.
+    const persianOnly = committee2026
+      .flatMap((c) => c.members)
+      .filter((m) => !/[A-Za-z]/.test(m.name))
+    expect(persianOnly).toHaveLength(4)
   })
 
   it('carries no contact address, which the public page never showed', () => {

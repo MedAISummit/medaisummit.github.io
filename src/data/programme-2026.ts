@@ -1,7 +1,8 @@
-// The 2026 programme as it ran, taken from the Tehran site's database on 18 December 2026.
-// Times are the stored UTC instants; the page prints Tehran time, the clock the summit ran on.
-// A session whose title was never filled in carries its speaker's slug in the database; those
-// are resolved here against the speaker list in editions.ts.
+// The 2026 programme as it ran. English titles come from the .org database, which was the
+// English site and carries a real title for all 52 sessions; the .ir database supplies the
+// Persian. Times are the stored UTC instants and the page prints Tehran time, the clock the
+// summit ran on. A few talks were only ever written up in Persian, so `title` is optional
+// every session has one, so a missing title is a fault worth failing on, not a fallback.
 
 export type ProgrammeSession = {
   readonly start: string
@@ -18,6 +19,15 @@ export type ProgrammeDay = {
   readonly label: string
   readonly labelFa: string
   readonly sessions: readonly ProgrammeSession[]
+  // A day that also had people in a room. The in person afternoon has no session rows of
+  // its own in the database: it was an annotation on the Persian programme page, so it is
+  // carried the same way here rather than invented as sessions.
+  readonly inPerson?: {
+    readonly venue: string
+    readonly venueFa: string
+    readonly time: string
+    readonly timeFa: string
+  }
 }
 
 export const programme2026: readonly ProgrammeDay[] = [
@@ -46,7 +56,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '05:30',
         end: '06:10',
         kind: 'talk',
-        title: 'دکتر حمیدرضا مراتب',
+        title: 'From Prototype to Patient: Trustworthy AI in Cardiology — From ECG Deep Learning to Clinical Deployment',
         titleFa: 'دکتر حمیدرضا مراتب',
         speaker: 'Prof. Hamidreza Marateb',
       },
@@ -61,7 +71,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '06:25',
         end: '07:05',
         kind: 'talk',
-        title: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا تصویربرداری عصبی دقیق',
+        title: 'Artificial Intelligence in Neurology and Neuroradiology: From Quantitative MRI to Precision Neuroimaging',
         titleFa: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا تصویربرداری عصبی دقیق',
         speaker: 'Prof. Hamidreza Saligheh Rad',
       },
@@ -119,7 +129,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '10:30',
         end: '11:10',
         kind: 'talk',
-        title: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین',
+        title: 'Beyond Accuracy: From Foundation Models to Clinically Reliable Computational Pathology',
         titleFa: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین',
         speaker: 'Dr. Azar Kazemi',
       },
@@ -200,7 +210,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '15:30',
         end: '16:10',
         kind: 'talk',
-        title: 'از ژنوم تا هدف درمانی: چگونه یادگیری عمیق و عامل‌های هوش مصنوعی، داده‌های اُمیکس را به فرضیه‌های درمانی تبدیل می‌کنند؟',
+        title: 'From Genome to Therapeutic Target: How Deep Learning and AI Agents Turn Omics Data into Therapeutic Hypotheses',
         titleFa: 'از ژنوم تا هدف درمانی: چگونه یادگیری عمیق و عامل‌های هوش مصنوعی، داده‌های اُمیکس را به فرضیه‌های درمانی تبدیل می‌کنند؟',
         speaker: 'Dr. Fahimeh Palizban',
       },
@@ -222,7 +232,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '04:40',
         end: '05:20',
         kind: 'talk',
-        title: 'Dr. Shahriar Faghani',
+        title: 'Rapid Fire Updates in Al!',
         titleFa: 'دکتر شهریار فغانی',
         speaker: 'Dr. Shahriar Faghani',
         speakerSlug: 'shahriar-faghani',
@@ -297,7 +307,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '09:40',
         end: '10:20',
         kind: 'talk',
-        title: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران',
+        title: 'Artificial Intelligence in Dental Applications: A Guide for Researchers',
         titleFa: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران',
         speaker: 'Dr. Parisa Soltani',
       },
@@ -321,7 +331,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '11:15',
         end: '11:55',
         kind: 'talk',
-        title: 'Dr. Ahmadreza Zarifian',
+        title: 'Ahmadreza Zarifian',
         titleFa: 'پاتولوژی محاسباتی در مسیر تشخیص سرطان: از تشخیص تومور تا طبقه‌بندی مولکولی',
         speaker: 'Dr. Ahmadreza Zarifian',
       },
@@ -379,7 +389,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '15:05',
         end: '15:35',
         kind: 'talk',
-        title: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی',
+        title: 'Implementation Science: Bridging the Gap Between AI Innovation and Clinical Practice in Medical Imaging',
         titleFa: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی',
         speaker: 'Dr. Ali Fathi Jouzdani',
       },
@@ -408,7 +418,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '05:45',
         end: '06:25',
         kind: 'talk',
-        title: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟',
+        title: 'From Prediction to Clinical Practice: How Can We Translate AI Research into Real-World Medical Applications?',
         titleFa: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟',
         speaker: 'Dr. Seyed Mohammad Ayyoubzadeh',
       },
@@ -441,7 +451,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '08:05',
         end: '08:45',
         kind: 'talk',
-        title: 'emanoel',
+        title: 'Artificial Intelligence in Dermatology: From Early Applications to the Future of Diagnosis and Treatment',
         titleFa: 'هوش مصنوعی در پوست و مو: از اولین کاربردها تا آینده تشخیص و درمان',
         speaker: 'Dr. Emmanouil Karampinis',
       },
@@ -460,5 +470,11 @@ export const programme2026: readonly ProgrammeDay[] = [
         titleFa: 'مراسم اختتامیه',
       },
     ],
+    inPerson: {
+      venue: 'Iran Mall, Tehran',
+      venueFa: 'ایران‌مال، تهران',
+      time: '15:00 to 19:30',
+      timeFa: '۱۵:۰۰ تا ۱۹:۳۰',
+    },
   },
 ]

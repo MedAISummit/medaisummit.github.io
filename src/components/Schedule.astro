@@ -34,6 +34,15 @@ const dayLabel = (iso: string): string => {
           <h3>{day.label}</h3>
           <p class="sched-date">{dayLabel(day.date)}</p>
         </header>
+        {
+          day.inPerson && (
+            <p class="sched-inperson">
+              This day also had an in person afternoon in Tehran, at {day.inPerson.venue}, {day.inPerson.time}
+              local time. It ran alongside the online programme and has no sessions of its own on
+              record.
+            </p>
+          )
+        }
         <ol class="sched-list">
           {day.sessions.map((s) => (
             <li class:list={['sched-row', s.kind === 'break' && 'is-break']}>
@@ -95,6 +104,14 @@ const dayLabel = (iso: string): string => {
     margin: 0;
     color: var(--ink-soft);
     font-size: 0.85rem;
+  }
+
+  .sched-inperson {
+    margin: 0 0 0.9rem;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    border-inline-start: 2px solid var(--line-strong);
+    padding-inline-start: 0.75rem;
   }
 
   .sched-list {

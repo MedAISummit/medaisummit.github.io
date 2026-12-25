@@ -1,7 +1,8 @@
 ---
 // The people credited for an edition. The Tehran site showed each person as a standardised
-// portrait with their name and role rendered into the image; those images were on the server
-// and did not survive it, so the same roster is given here as text.
+// portrait with their name and role rendered into the image. Those portraits are not used here,
+// because the name is part of the picture and a Persian portrait on an English page would show
+// a name this page does not. The roster is text instead.
 import type { Committee } from '../data/committee-2026'
 
 interface Props {
@@ -37,6 +38,7 @@ const { committees } = Astro.props
                 </span>
               )}
               {m.role && <span class="team-role">{m.role}</span>}
+              {m.affiliation && <span class="team-affil">{m.affiliation}</span>}
             </li>
           ))}
         </ul>
@@ -103,6 +105,12 @@ const { committees } = Astro.props
     font-size: 0.84rem;
     color: var(--ink-soft);
     line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  .team-affil {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
     overflow-wrap: anywhere;
   }
 

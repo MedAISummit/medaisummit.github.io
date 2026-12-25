@@ -1,12 +1,18 @@
 // The people credited on the Tehran site's committees page, approved rows only. That page
-// showed a standardised portrait with the name and role baked into the image; those images
-// went with the server, so this is the same roster as text.
+// showed a standardised portrait with the name and role rendered into the image. Those images
+// are not reproduced here: the name is baked into the picture, so a Persian portrait on an
+// English page would show a name the page does not. The same roster is text instead. About 42
+// of the 67 portrait files do still exist locally under Test-Website, so this is a choice
+// rather than a loss.
+// Contact addresses, departments and responsibilities are left out: the public page never
+// showed them.
 
 export type CommitteeMember = {
   readonly name: string
   readonly nameFa?: string
   readonly role?: string
   readonly roleFa?: string
+  readonly affiliation?: string
   readonly link?: string
 }
 
@@ -17,6 +23,52 @@ export type Committee = {
 }
 
 export const committee2026: readonly Committee[] = [
+  {
+    key: 'advisory',
+    title: 'Advisory board',
+    members: [
+      {
+        name: 'Dr. Elham Mahmoudi',
+        nameFa: 'دکتر الهام محمودی',
+        role: 'Cardiologist, MD, MPH',
+        roleFa: 'دستیار پزشکی داخلی، مرکز درمانی دانشگاهی کپیتال ریج',
+        affiliation: 'Adjunct Assistant Professor at Mayo Clinic',
+        link: 'https://www.linkedin.com/in/elham-mahmoudi-0739247b',
+      },
+      {
+        name: 'Dr. Shahriar Faghani',
+        nameFa: 'دکتر شهریار فغانی',
+        role: 'Radiology Resident, University of Pennsylvania',
+        roleFa: 'دستیار رادیولوژی، دانشگاه پنسیلوانیا',
+        affiliation: 'Adjunct Assistant Professor of Radiology, Mayo Clinic',
+        link: 'https://www.linkedin.com/in/shahriar-faghani-7b468082/',
+      },
+      {
+        name: 'Dr. Amir Safavi',
+        nameFa: 'دکتر امیر صفوی',
+        role: 'MD, MBA',
+        roleFa: 'پزشک',
+        affiliation: 'Doctoral Researcher at Insel Gruppe',
+        link: 'https://www.linkedin.com/in/am1rsafavi/',
+      },
+      {
+        name: 'Dr. Hamidreza Saligheh Rad',
+        nameFa: 'دکتر حمیدرضا سلیقه‌راد',
+        role: 'PhD, Associate Professor at TUMS',
+        roleFa: 'دکتری مهندسی برق، دانشگاه کوئینز کانادا',
+        affiliation: 'Founder and Investor at KIO Medical LTD',
+        link: 'https://www.linkedin.com/in/hamidreza-saligheh-rad-7127021a/',
+      },
+      {
+        name: 'Dr. Parisa Soltani',
+        nameFa: 'دکتر پریسا سلطانی',
+        role: 'DDS, MSc, PhD',
+        roleFa: 'دندانپزشک ',
+        affiliation: 'Assistant Professor at MUI',
+        link: 'https://www.linkedin.com/in/parisa-soltani-025613135/',
+      },
+    ],
+  },
   {
     key: 'organizing',
     title: 'Organizing committee',

@@ -18,7 +18,11 @@ const FORBIDDEN_CHARS: Record<string, string> = {
 // dashes and tell-words governs what we write; a speaker's own biography, recovered verbatim
 // from the summit's database, is quoted material and is not ours to repunctuate. This is the
 // same reasoning that keeps quoted speaker fields out of the banned-word check below.
-const QUOTED_SOURCES = [join('src', 'data', 'bios-2026.ts')]
+const QUOTED_SOURCES = [
+  join('src', 'data', 'bios-2026.ts'),
+  // Talk titles as their speakers submitted them, one of which carries an em dash.
+  join('src', 'data', 'programme-2026.ts'),
+]
 
 function sourceFiles(): string[] {
   const out: string[] = ['README.md']
