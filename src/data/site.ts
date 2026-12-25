@@ -8,14 +8,16 @@ export const site = {
   // The community channel is the reliable place to reach the team and find recordings.
   channel: 'https://t.me/MedAISummit',
   contact: 'https://t.me/medaisummit_admin',
+  // The address the summit published as its public contact, carried over from its own site.
+  email: 'medaisummit@gmail.com',
   // The talks from every edition live on the YouTube channel.
   youtube: 'https://www.youtube.com/@medaisummit',
   socials: [
     { label: 'Telegram', url: 'https://t.me/MedAISummit' },
     { label: 'YouTube', url: 'https://www.youtube.com/@medaisummit' },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/company/medai-summit/' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/company/2nd-medai-summit/' },
     { label: 'X', url: 'https://x.com/MedAISummit' },
-    { label: 'Instagram', url: 'https://www.instagram.com/medai_summit' },
+    { label: 'Instagram', url: 'https://www.instagram.com/medaisummit' },
   ],
 } as const
 

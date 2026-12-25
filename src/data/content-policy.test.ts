@@ -14,13 +14,20 @@ const FORBIDDEN_CHARS: Record<string, string> = {
   [String.fromCharCode(0x2026)]: 'ellipsis',
 }
 
+// Files holding other people's words rather than the site's own copy. The house style on
+// dashes and tell-words governs what we write; a speaker's own biography, recovered verbatim
+// from the summit's database, is quoted material and is not ours to repunctuate. This is the
+// same reasoning that keeps quoted speaker fields out of the banned-word check below.
+const QUOTED_SOURCES = [join('src', 'data', 'bios-2026.ts')]
+
 function sourceFiles(): string[] {
   const out: string[] = ['README.md']
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, entry.name)
       if (entry.isDirectory()) walk(p)
-      else if (/\.(astro|ts|css|md)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) out.push(p)
+      else if (/\.(astro|ts|css|md)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) && !QUOTED_SOURCES.includes(p))
+        out.push(p)
     }
   }
   walk('src')

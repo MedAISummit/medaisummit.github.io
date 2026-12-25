@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro'
 import SpeakerCard from '../../../components/SpeakerCard.astro'
 import { allTalks, talkSlug, type Talk } from '../../../data/editions'
+import { bios2026 } from '../../../data/bios-2026'
 import { site } from '../../../data/site'
 
 export function getStaticPaths() {
@@ -22,6 +23,8 @@ const videoId = ytId(speaker.video)
 
 // Only speakers who have a talk page of their own, or these cards link to pages that do not exist.
 const siblings = edition.speakers.filter((s) => s !== speaker && s.talk).slice(0, 3)
+// Biographies survived only for the 2026 edition, and for many speakers only in Persian.
+const profile = edition.slug === '2026' ? bios2026[talk.slug] : undefined
 const canonical = new URL(`/editions/${edition.slug}/${talk.slug}`, site.url).href
 
 const eventLd: Record<string, unknown> = {
@@ -113,12 +116,16 @@ const breadcrumbLd = {
         ) : (
           <div class="watch-card">
             <h2>Watch the talk</h2>
-            <p>Talks from this edition are on the MedAI Summit channel, subtitled in English.</p>
+            <p>{edition.recordingsNote}</p>
             <div class="watch-actions">
-              <a class="btn btn-primary" href={site.youtube} target="_blank" rel="noopener">
-                Watch on the channel
-                <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </a>
+              {
+                edition.recordingsUrl && (
+                  <a class="btn btn-primary" href={edition.recordingsUrl} target="_blank" rel="noopener">
+                    Watch on the channel
+                    <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </a>
+                )
+              }
               {
                 speaker.url && (
                   <a class="btn btn-ghost" href={speaker.url} target="_blank" rel="noopener">
@@ -127,6 +134,23 @@ const breadcrumbLd = {
                 )
               }
             </div>
+          </div>
+        )
+      }
+
+      {
+        profile && (
+          <div class="bio">
+            <h2>About the speaker</h2>
+            {profile.bio?.map((p) => <p>{p}</p>)}
+            {profile.bioFa && (
+              <div class="bio-fa" lang="fa" dir="rtl">
+                {!profile.bio && <p class="bio-note">This speaker was written up only in Persian.</p>}
+                {profile.bioFa.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </div>
+            )}
           </div>
         )
       }
@@ -216,6 +240,32 @@ const breadcrumbLd = {
   .pt-0 {
     padding-top: 0;
   }
+  .bio {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .bio h2 {
+    font-size: 1.05rem;
+    margin: 0 0 0.9rem;
+  }
+
+  .bio p {
+    margin: 0 0 0.85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .bio-fa {
+    line-height: 1.9;
+    color: var(--ink-soft);
+  }
+
+  .bio-note {
+    font-size: 0.82rem;
+    letter-spacing: 0.01em;
+  }
+
   .th-abstract {
     font-size: 1.12rem;
     line-height: 1.75;

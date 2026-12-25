@@ -4,6 +4,8 @@ import Stats from '../../components/Stats.astro'
 import SpeakerCard from '../../components/SpeakerCard.astro'
 import DisciplineBars from '../../components/DisciplineBars.astro'
 import SectionHeading from '../../components/SectionHeading.astro'
+import Schedule from '../../components/Schedule.astro'
+import Committee from '../../components/Committee.astro'
 import { editions, talkSlug } from '../../data/editions'
 import { site } from '../../data/site'
 
@@ -78,7 +80,7 @@ const editionLd: Record<string, unknown> = {
   <section class="section band">
     <div class="container">
       <div class="reveal">
-        <SectionHeading index="01" eyebrow="Programme" title="Speakers and talks" lede="Each talk has its own page. Names appear in English and Persian." />
+        <SectionHeading index="01" eyebrow="Speakers" title="Speakers and talks" lede="Each talk has its own page. Names appear in English and Persian." />
       </div>
       <div class="sp-grid reveal">
         {
@@ -90,12 +92,48 @@ const editionLd: Record<string, unknown> = {
     </div>
   </section>
 
+  {
+    edition.programme && (
+      <section class="section" id="programme">
+        <div class="container">
+          <div class="reveal">
+            <SectionHeading
+              index="02"
+              eyebrow="Programme"
+              title="The schedule as it ran"
+              lede="Every session of the summit, in the order it happened. Times are given on the Tehran clock the summit ran on, and in UTC."
+            />
+          </div>
+          <Schedule days={edition.programme} editionSlug={edition.slug} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    edition.committee && (
+      <section class="section band" id="team">
+        <div class="container">
+          <div class="reveal">
+            <SectionHeading
+              index="03"
+              eyebrow="Team"
+              title="Who put it together"
+              lede="The committees credited on the summit's own site."
+            />
+          </div>
+          <Committee committees={edition.committee} />
+        </div>
+      </section>
+    )
+  }
+
   <section class="section">
     <div class="container who">
       {
         edition.disciplines.length > 0 && (
           <div class="who-col reveal">
-            <SectionHeading index="02" eyebrow="Who came" title="Participants by field" />
+            <SectionHeading index="04" eyebrow="Who came" title="Participants by field" />
             <div class="who-body">
               <DisciplineBars disciplines={edition.disciplines} />
             </div>
@@ -103,7 +141,7 @@ const editionLd: Record<string, unknown> = {
         )
       }
       <div class="who-col reveal">
-        <SectionHeading index="03" eyebrow="Reach" title="Countries" />
+        <SectionHeading index="05" eyebrow="Reach" title="Countries" />
         <ul class="countries who-body">
           {edition.countries.map((c) => <li class="chip country">{c}</li>)}
         </ul>

@@ -1,0 +1,199 @@
+---
+// The programme of a past edition. Times are stored as UTC instants, the way the live site
+// stored them; both the Tehran clock the summit ran on and UTC are printed, so a reader in
+// either place can tell when a talk happened without doing the arithmetic.
+import type { ProgrammeDay } from '../data/programme-2026'
+
+interface Props {
+  days: readonly ProgrammeDay[]
+  editionSlug: string
+}
+
+const { days, editionSlug } = Astro.props
+
+// Tehran is UTC+03:30 and observed no change during the summit. Every session falls between
+// 08:00 and 20:10 Tehran, so no slot crosses midnight and a plain minute offset is honest here.
+const TEHRAN_OFFSET_MINUTES = 3 * 60 + 30
+const toTehran = (hhmm: string): string => {
+  const [h, m] = hhmm.split(':').map(Number)
+  const total = h * 60 + m + TEHRAN_OFFSET_MINUTES
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+const dayLabel = (iso: string): string => {
+  const [y, m, d] = iso.split('-').map(Number)
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  return `${d} ${months[m - 1]} ${y}`
+}
+---
+
+<div class="sched">
+  {
+    days.map((day) => (
+      <section class="sched-day reveal">
+        <header class="sched-head">
+          <h3>{day.label}</h3>
+          <p class="sched-date">{dayLabel(day.date)}</p>
+        </header>
+        <ol class="sched-list">
+          {day.sessions.map((s) => (
+            <li class:list={['sched-row', s.kind === 'break' && 'is-break']}>
+              <div class="sched-time">
+                <span class="sched-clock">
+                  {toTehran(s.start)}
+                  <span class="sched-dash" aria-hidden="true"> to </span>
+                  {toTehran(s.end)}
+                </span>
+                <span class="sched-zone">Tehran</span>
+                <span class="sched-utc">
+                  {s.start} to {s.end} UTC
+                </span>
+              </div>
+              <div class="sched-what">
+                {s.speakerSlug ? (
+                  <a class="sched-title" href={`/editions/${editionSlug}/${s.speakerSlug}`}>
+                    {s.title}
+                  </a>
+                ) : (
+                  <span class="sched-title">{s.title}</span>
+                )}
+                {s.speaker && <span class="sched-speaker">{s.speaker}</span>}
+                <span class="sched-fa" lang="fa" dir="rtl">
+                  {s.titleFa}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .sched {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .sched-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .sched-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+  }
+
+  .sched-date {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  .sched-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .sched-row {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    gap: 0.25rem 1.25rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    min-width: 0;
+  }
+
+  .sched-row:last-child {
+    border-bottom: 0;
+  }
+
+  .sched-row.is-break {
+    opacity: 0.62;
+  }
+
+  .sched-time {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .sched-clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .sched-zone {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+
+  .sched-utc {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+
+  .sched-what {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .sched-title {
+    font-weight: 560;
+    overflow-wrap: anywhere;
+  }
+
+  a.sched-title {
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  a.sched-title:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .sched-speaker {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+
+  .sched-fa {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 34rem) {
+    .sched-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+    }
+
+    .sched-time {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.1rem 0.5rem;
+    }
+  }
+</style>

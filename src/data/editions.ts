@@ -3,6 +3,9 @@
 // images into public/). Every page (home stats, the timeline, the archive list and
 // each edition page) is generated from this data, so nothing else needs editing.
 
+import { programme2026, type ProgrammeDay } from './programme-2026'
+import { committee2026, type Committee } from './committee-2026'
+
 export interface Speaker {
   name: string
   nameFa?: string
@@ -61,6 +64,10 @@ export interface Edition {
   recordingsUrl?: string
   // Optional wide key visual dropped into public/, e.g. '/editions/2025.jpg'.
   poster?: string
+  // The programme exactly as it ran, when it survived the site it was published on.
+  programme?: readonly ProgrammeDay[]
+  // The people credited for this edition.
+  committee?: readonly Committee[]
 }
 
 const tg = (n: number) => `https://t.me/MedAISummit/${n}`
@@ -69,6 +76,8 @@ export const editions: Edition[] = [
   {
     slug: '2026',
     number: 2,
+    programme: programme2026,
+    committee: committee2026,
     year: 2026,
     jalaliYear: '۱۴۰۵',
     title: 'Second Edition',
@@ -83,7 +92,7 @@ export const editions: Edition[] = [
     stats: [
       { value: '449', label: 'Registered participants' },
       { value: '32', label: 'Talks' },
-      { value: '35', label: 'Speakers' },
+      { value: '36', label: 'Speakers' },
       { value: '490', label: 'Certificates issued' },
     ],
     // Only the countries that registrations actually recorded. Thirty five of the paid
@@ -106,28 +115,29 @@ export const editions: Edition[] = [
       { name: 'Dr. Mauricio Reyes', nameFa: 'دکتر ماوریسیو ریس', slug: 'mauricio-reyes', affiliation: 'University of Bern', talk: 'Revamping Medical Imaging AI with the 3R\'s of Clinical AI', talkFa: 'نوسازی هوش مصنوعیِ تصویربرداری پزشکی با سه‌گانهٔ R در هوش مصنوعی بالینی' },
       { name: 'Dr. Shahriar Faghani', nameFa: 'دکتر شهریار فغانی', slug: 'shahriar-faghani', affiliation: 'Adjunct Assistant Professor of Radiology, Mayo Clinic', talk: 'Rapid Fire Updates in Al!', talkFa: 'مرور سریع تحولات هوش مصنوعی: چه چیزهایی جدیدند، چه چیزهایی اهمیت دارند و قدم بعدی چیست؟' },
       { name: 'Dr. Joobin Khadamy', nameFa: 'دکتر ژوبین خادمی', slug: 'joobin-khadamy', affiliation: 'Karolinska Institute', talk: 'AI-Augmented Scientific Ecosystems: Redefining Medical Conferences', talkFa: 'اکوسیستم‌های علمیِ تقویت‌شده با هوش مصنوعی: بازتعریف کنفرانس‌های پزشکی' },
-      { name: 'دکتر پاول یی', slug: 'paul-yi', affiliation: 'St. Jude Children’s Research Hospital, USA', talk: 'Beyond AUROC: Evaluating the Performance, Trustworthiness, and Clinical Utility of AI in Radiology', talkFa: 'فراتر از AUROC: ارزیابی عملکرد، اعتمادپذیری و کاربرد بالینی هوش مصنوعی در رادیولوژی' },
-      { name: 'دکتر اینگرید روژیلو-کالینوفسکا', slug: 'ngrid-ryo-kalinowska', affiliation: 'Full Professor, Medical University of Lublin', talk: 'Artificial Intelligence in Dentomaxillofacial Radiology: From Algorithms to Clinical Decision-Making', talkFa: 'هوش مصنوعی در رادیولوژی دنتومکزیلوفاسیال: از الگوریتم‌ها تا تصمیم‌گیری بالینی' },
-      { name: 'دکتر پریسا سلطانی', slug: 'parisa-soltani', talkFa: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران' },
+      { name: 'Dr. Paul Yi', nameFa: 'دکتر پاول یی', slug: 'paul-yi', affiliation: 'St. Jude Children’s Research Hospital, USA', talk: 'Beyond AUROC: Evaluating the Performance, Trustworthiness, and Clinical Utility of AI in Radiology', talkFa: 'فراتر از AUROC: ارزیابی عملکرد، اعتمادپذیری و کاربرد بالینی هوش مصنوعی در رادیولوژی' },
+      { name: 'Prof. Ingrid Rożyło-Kalinowska', nameFa: 'دکتر اینگرید روژیلو-کالینوفسکا', slug: 'ngrid-ryo-kalinowska', affiliation: 'Full Professor, Medical University of Lublin', talk: 'Artificial Intelligence in Dentomaxillofacial Radiology: From Algorithms to Clinical Decision-Making', talkFa: 'هوش مصنوعی در رادیولوژی دنتومکزیلوفاسیال: از الگوریتم‌ها تا تصمیم‌گیری بالینی' },
+      { name: 'Dr. Parisa Soltani', nameFa: 'دکتر پریسا سلطانی', slug: 'parisa-soltani', talkFa: 'هوش مصنوعی در کاربردهای دندانپزشکی: راهنمایی برای پژوهشگران' },
+      { name: 'Dr. Fahimeh Palizban', slug: 'fahimeh-palizban', talkFa: 'از ژنوم تا هدف درمانی: چگونه یادگیری عمیق و عامل‌های هوش مصنوعی، داده‌های اُمیکس را به فرضیه‌های درمانی تبدیل می‌کنند؟' },
       { name: 'Dr. Ali Ganjizadeh', nameFa: 'دکتر علی گنجی‌زاده', slug: 'ali-ganjizadeh', affiliation: 'HOPPR', talk: 'The model is not the hard part.', talkFa: 'مدل، بخش سخت ماجرا نیست.' },
       { name: 'Dr. Mahdi Tavakoli', nameFa: 'دکتر مهدی توکلی', slug: 'mahdi-tavakoli', affiliation: 'University of Alberta', talk: 'From Shared Autonomy to Learned Autonomy in Surgical Robotics', talkFa: 'از خودمختاری مشترک تا خودمختاری آموخته‌شده در رباتیک جراحی' },
       { name: 'Dr. Vahid Seifi', nameFa: 'دکتر وحید سیفی', slug: 'vahid-seifi', affiliation: 'Swiss Olympic Medical Center, Lausanne', talk: 'AI in injury prevention in professional Athletes', talkFa: 'هوش مصنوعی در پیشگیری از آسیب در ورزشکاران حرفه‌ای' },
       { name: 'Dr. Fatemeh Ghorbani', nameFa: 'دکتر فاطمه قربانی', slug: 'fatemeh-ghorbani', affiliation: 'Shahid Beheshti University of Medical Sciences', talk: 'The AI revolution in the pharmaceutical industry', talkFa: 'انقلاب هوش مصنوعی در صنعت دارو' },
       { name: 'Dr. Hamed Tabatabaei Ghomi', nameFa: 'دکتر حامد طباطبایی قمی', slug: 'hamed-tabatabaei-ghomi', affiliation: 'Optibrium, Cambridge (UK)', talk: 'AI-Powered Antibody Design', talkFa: 'طراحی پادتن با کمک هوش مصنوعی' },
-      { name: 'دکتر سپهر فکرآزاد', slug: 'sepehr-fekrazad', affiliation: 'Massachusetts Eye and Ear Infirmary', talk: 'From Data to Decisions: Multimodal AI for Personalized Glaucoma Care', talkFa: 'از داده تا تصمیم: هوش مصنوعی چندوجهی برای مراقبت شخصی‌سازی‌شده از بیماران مبتلا به گلوکوم' },
+      { name: 'Dr. Sepehr Fekrazad', nameFa: 'دکتر سپهر فکرآزاد', slug: 'sepehr-fekrazad', affiliation: 'Massachusetts Eye and Ear Infirmary', talk: 'From Data to Decisions: Multimodal AI for Personalized Glaucoma Care', talkFa: 'از داده تا تصمیم: هوش مصنوعی چندوجهی برای مراقبت شخصی‌سازی‌شده از بیماران مبتلا به گلوکوم' },
       { name: 'Dr. Hakan Amasya', nameFa: 'دکتر هاکان آماسیا', slug: 'hakan-amasya', affiliation: 'Istanbul University-Cerrahpaşa', talk: 'AI in Dental Care: Current Applications and Future Directions', talkFa: 'هوش مصنوعی در دندان‌پزشکی: کاربردهای کنونی و مسیرهای آینده' },
       { name: 'Dr. Ahmadreza Zarifian', nameFa: 'دکتر احمدرضا ظریفیان', slug: 'ahmadreza-zarifian', affiliation: 'University College London Hospitals', talkFa: 'پاتولوژی محاسباتی در مسیر تشخیص سرطان: از تشخیص تومور تا طبقه‌بندی مولکولی' },
-      { name: 'دکتر آذر کاظمی', slug: 'azar-kazemi', talkFa: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین' },
+      { name: 'Dr. Azar Kazemi', nameFa: 'دکتر آذر کاظمی', slug: 'azar-kazemi', talkFa: 'فراتر از دقت: از مدل‌های پایه تا پاتولوژی محاسباتی قابل‌اعتماد در بالین' },
       { name: 'Dr. Arman Rahmim', nameFa: 'دکتر آرمان رحمیم', slug: 'arman-rahmim', affiliation: 'University of British Columbia, Canada', talk: 'Towards Trustworthy Medical Imaging AI Ecosystems for Bedside Impact: Medical Imaging AI Needs Serious Rethinking & Redoing!', talkFa: 'به‌سوی اکوسیستم‌های قابل‌اعتماد هوش مصنوعی در تصویربرداری پزشکی برای اثرگذاری بالینی: هوش مصنوعیِ تصویربرداری پزشکی به بازاندیشی و بازسازی جدی نیاز دارد!' },
-      { name: 'دکتر امیررضا مهبد', slug: 'amirreza-mahbod', affiliation: 'Danube Private University', talk: 'Nuclei Instance Segmentation in Digital Pathology: A Comprehensive End-to-End AI Pipeline', talkFa: 'سگمنتیشن نمونه‌ای هسته‌های سلولی در پاتولوژی دیجیتال: یک خط لوله جامع AI از ابتدا تا انتها' },
-      { name: 'دکتر حمیدرضا سلیقه‌راد', slug: 'hamidreza-saligherad', talkFa: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا نورو ایمیجینگ دقیق' },
+      { name: 'Dr. Amirreza Mahbod', nameFa: 'دکتر امیررضا مهبد', slug: 'amirreza-mahbod', affiliation: 'Danube Private University', talk: 'Nuclei Instance Segmentation in Digital Pathology: A Comprehensive End-to-End AI Pipeline', talkFa: 'سگمنتیشن نمونه‌ای هسته‌های سلولی در پاتولوژی دیجیتال: یک خط لوله جامع AI از ابتدا تا انتها' },
+      { name: 'Prof. Hamidreza Saligheh Rad', nameFa: 'دکتر حمیدرضا سلیقه‌راد', slug: 'hamidreza-saligherad', talkFa: 'هوش مصنوعی در نورولوژی و نورورادیولوژی: از MRI کمی تا نورو ایمیجینگ دقیق' },
       { name: 'Dr. Fatemeh Hajipour', nameFa: 'دکتر فاطمه حاجی‌پور', slug: 'fatemeh-hajipour', affiliation: 'Parsian Pharmaceutical co.', talk: 'How Artificial Intelligence Is Transforming the Pharmaceutical Value Chain from Molecules to Patients', talkFa: 'چگونه هوش مصنوعی زنجیرهٔ ارزش دارو را از مولکول تا بیمار دگرگون می‌کند' },
       { name: 'Dr. Abbas Tariverdi', nameFa: 'دکتر عباس تاری‌وردی', slug: 'abbas-tariverdi', affiliation: 'University of Oslo', talk: 'AI-Native Agents in Rehabilitation Medicine: Clinical Recall, Differential Diagnosis and Red-Flag Detection', talkFa: 'عامل‌های ذاتاً مبتنی بر هوش مصنوعی در طب توان‌بخشی: یادآوری بالینی، تشخیص افتراقی و شناسایی علائم هشدار' },
-      { name: 'دکتر امانوئیل کارامپینیس', slug: 'emanoel', talkFa: 'هوش مصنوعی در پوست و مو: از اولین کاربردها تا آینده تشخیص و درمان' },
-      { name: 'دکتر حمیدرضا مراتب', slug: 'hamid-marateb', talkFa: 'اعتماد به هوش مصنوعی در پزشکی قلب: مسیر هوش مصنوعی از نوار قلب تا بالین' },
-      { name: 'دکتر علی نوروزی', slug: 'ali-nowroozi', affiliation: 'Stanford University School of Medicine', talk: 'Applications of AI in Radiology in the Era of VLMs and AI Agents', talkFa: 'کاربردهای AI در رادیولوژی در عصر VLMها و Agentها' },
-      { name: 'دکتر علی فتحی جوزدانی', slug: 'ali-fathi', talkFa: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی' },
-      { name: 'دکتر سید محمد ایوب‌زاده', slug: 'mohammad-ayyob', talkFa: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟' },
+      { name: 'Dr. Emmanouil Karampinis', nameFa: 'دکتر امانوئیل کارامپینیس', slug: 'emanoel', talkFa: 'هوش مصنوعی در پوست و مو: از اولین کاربردها تا آینده تشخیص و درمان' },
+      { name: 'Prof. Hamidreza Marateb', nameFa: 'دکتر حمیدرضا مراتب', slug: 'hamid-marateb', talkFa: 'اعتماد به هوش مصنوعی در پزشکی قلب: مسیر هوش مصنوعی از نوار قلب تا بالین' },
+      { name: 'Dr. Ali Nowroozi', nameFa: 'دکتر علی نوروزی', slug: 'ali-nowroozi', affiliation: 'Stanford University School of Medicine', talk: 'Applications of AI in Radiology in the Era of VLMs and AI Agents', talkFa: 'کاربردهای AI در رادیولوژی در عصر VLMها و Agentها' },
+      { name: 'Dr. Ali Fathi Jouzdani', nameFa: 'دکتر علی فتحی جوزدانی', slug: 'ali-fathi', talkFa: 'علم پیاده‌سازی چیست؟ پر کردن شکاف میان نوآوری در هوش مصنوعی و کاربرد بالینی در تصویربرداری پزشکی' },
+      { name: 'Dr. Seyed Mohammad Ayyoubzadeh', nameFa: 'دکتر سید محمد ایوب‌زاده', slug: 'mohammad-ayyob', talkFa: 'از پیش‌بینی تا کاربرد بالینی: چگونه پژوهش‌های هوش مصنوعی را وارد دنیای واقعی پزشکی کنیم؟' },
       { name: 'Dr. Sajjad Gharaghani', nameFa: 'دکتر سجاد قرقانی', slug: 'sajjad-gharaghani', affiliation: 'Associate Professor of Bioinformatics and AI-Driven Drug Design', talk: 'From Drug Discovery to Precision Medicine: How Artificial Intelligence Is Changing the Future of Medicine', talkFa: 'از کشف دارو تا پزشکی دقیق: هوش مصنوعی چگونه آیندهٔ پزشکی را دگرگون می‌کند؟' },
       { name: 'Dr. Jafar Zamani', nameFa: 'دکتر جعفر زمانی', slug: 'jafar-zamani', affiliation: 'Stanford University School of Medicine', talk: 'Multimodal AI for Predicting Alzheimer\'s Disease Pathology', talkFa: 'هوش مصنوعی چندوجهی برای پیش‌بینی آسیب‌شناسی بیماری آلزایمر' },
     ],

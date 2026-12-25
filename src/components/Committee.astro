@@ -1,0 +1,114 @@
+---
+// The people credited for an edition. The Tehran site showed each person as a standardised
+// portrait with their name and role rendered into the image; those images were on the server
+// and did not survive it, so the same roster is given here as text.
+import type { Committee } from '../data/committee-2026'
+
+interface Props {
+  committees: readonly Committee[]
+}
+
+const { committees } = Astro.props
+---
+
+<div class="team">
+  {
+    committees.map((group) => (
+      <section class="team-group reveal">
+        <h3 class="team-title">
+          {group.title}
+          <span class="team-count">{group.members.length}</span>
+        </h3>
+        <ul class="team-list">
+          {group.members.map((m) => (
+            <li class="team-member">
+              <span class="team-name">
+                {m.link ? (
+                  <a href={m.link} target="_blank" rel="noopener">
+                    {m.name}
+                  </a>
+                ) : (
+                  m.name
+                )}
+              </span>
+              {m.nameFa && (
+                <span class="team-name-fa" lang="fa" dir="rtl">
+                  {m.nameFa}
+                </span>
+              )}
+              {m.role && <span class="team-role">{m.role}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .team {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .team-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.6rem;
+  }
+
+  .team-count {
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+  }
+
+  .team-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .team-member {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .team-name {
+    font-weight: 560;
+    overflow-wrap: anywhere;
+  }
+
+  .team-name a {
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .team-name a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .team-name-fa {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  .team-role {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+</style>
