@@ -9,7 +9,7 @@ import Committee from '../../components/Committee.astro'
 import Plate from '../../components/Plate.astro'
 import { editions, talkSlug, hasTalkPage } from '../../data/editions'
 import { editionPhotos } from '../../data/photos'
-import { site } from '../../data/site'
+import { site, pageUrl } from '../../data/site'
 
 export function getStaticPaths() {
   return editions.map((e) => ({ params: { slug: e.slug }, props: { edition: e } }))
@@ -25,7 +25,7 @@ const photos = editionPhotos[edition.slug] ?? []
 const leadPhoto = photos.find((p) => p.lead) ?? photos[0]
 const galleryPhotos = photos.filter((p) => p !== leadPhoto)
 
-const canonical = new URL(`/editions/${edition.slug}`, site.url).href
+const canonical = pageUrl(`/editions/${edition.slug}`)
 const attendanceMode =
   edition.format === 'Online'
     ? 'https://schema.org/OnlineEventAttendanceMode'
@@ -71,7 +71,7 @@ const breadcrumbLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Editions', item: new URL('/editions', site.url).href },
+    { '@type': 'ListItem', position: 1, name: 'Editions', item: pageUrl('/editions') },
     { '@type': 'ListItem', position: 2, name: `${edition.title}, ${edition.year}`, item: canonical },
   ],
 }

@@ -28,8 +28,7 @@ export const dayLabel = (iso: string): string => {
   return `${d} ${MONTHS[m - 1]} ${y}`
 }
 
-// The Gregorian date the summit's own Persian pages carried as well, for a reader who knows the
-// edition by its Jalali dates. The summit published both, so both stay.
+// How long a slot ran, printed beside it so a reader can see a forty minute talk for what it is.
 export const minutesBetween = (start: string, end: string): number => {
   const [sh, sm] = start.split(':').map(Number)
   const [eh, em] = end.split(':').map(Number)

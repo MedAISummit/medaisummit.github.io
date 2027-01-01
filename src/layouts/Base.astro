@@ -4,7 +4,7 @@ import '@fontsource-variable/manrope'
 import '../styles/global.css'
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
-import { site } from '../data/site'
+import { site, fileUrl, pageUrl } from '../data/site'
 
 interface Props {
   title?: string
@@ -45,11 +45,13 @@ const {
   alternates,
 } = Astro.props
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`
-const canonical = new URL(Astro.url.pathname, site.url).href
+// The one address the server serves for this page. Everything else in the head and in the
+// graph below is built from the same helper so that nothing points at a redirect.
+const canonical = pageUrl(Astro.url.pathname)
 // The card was an SVG until now, which no preview crawler reads as an image, and
 // its text was set in fonts no Linux renderer has. Every shared link to this
 // archive previewed as a blank rectangle. These are JPEG and carry a photograph.
-const ogImage = new URL(image, site.url).href
+const ogImage = fileUrl(image)
 const ogLocale = lang === 'fa' ? 'fa_IR' : 'en_US'
 
 // Site-wide structured data, on every page, plus any page-specific graph.
@@ -61,9 +63,9 @@ const baseLd: Record<string, unknown>[] = [
     '@type': 'Organization',
     '@id': orgId,
     name: site.name,
-    url: site.url,
+    url: pageUrl('/'),
     email: site.email,
-    logo: { '@type': 'ImageObject', url: new URL('/icon-512.png', site.url).href, width: 512, height: 512 },
+    logo: { '@type': 'ImageObject', url: fileUrl('/icon-512.png'), width: 512, height: 512 },
     sameAs: site.socials.map((social) => social.url),
   },
   {
@@ -71,7 +73,7 @@ const baseLd: Record<string, unknown>[] = [
     '@type': 'WebSite',
     '@id': siteId,
     name: site.name,
-    url: site.url,
+    url: pageUrl('/'),
     inLanguage: 'en',
     publisher: { '@id': orgId },
   },
@@ -98,10 +100,10 @@ const allLd = [...baseLd, ...pageLd]
     <meta name="theme-color" content="#0f6b5e" />
     {
       alternates?.map((alt) => (
-        <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, site.url).href} />
+        <link rel="alternate" hreflang={alt.lang} href={pageUrl(alt.path)} />
       ))
     }
-    {alternates && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].path, site.url).href} />}
+    {alternates && <link rel="alternate" hreflang="x-default" href={pageUrl(alternates[0].path)} />}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />

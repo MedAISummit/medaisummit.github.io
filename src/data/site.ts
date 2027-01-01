@@ -25,3 +25,18 @@ export const site = {
 } as const
 
 export type Social = (typeof site.socials)[number]
+
+// GitHub Pages serves a page at /path/ and answers /path with a 301 to it. So /path is not the
+// page's address; it is a redirect to the page's address. Every absolute URL in the markup has
+// to agree on one form, and the form has to be the one the server actually serves, or the page
+// contradicts itself: a canonical at /verify/ beside an hreflang at /verify sends a crawler to
+// a redirect, and two pages each claiming to be the other's alternate through a redirect is a
+// cluster that resolves to nothing. This archive has had one sitewide hreflang contradiction
+// before, and it cost indexing on both of the domains it then ran on.
+export const pageUrl = (path: string): string => {
+  const at = path.startsWith('http') ? new URL(path).pathname : path
+  return new URL(at === '/' ? '/' : `${at.replace(/\/+$/, '')}/`, site.url).href
+}
+
+// A file is served at exactly its own path and never gains a slash.
+export const fileUrl = (path: string): string => new URL(path, site.url).href

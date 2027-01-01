@@ -119,6 +119,9 @@ index.push({
             if (scope) node.setAttribute(scope, '')
             return node
           }
+          // Read off the text, because the index carries no language field, exactly as
+          // dir="auto" reads the direction off the first strong character.
+          const persian = /[\u0600-\u06FF]/
           const render = (rows: Entry[]) => {
             results.textContent = ''
             for (const r of rows) {
@@ -133,14 +136,18 @@ index.push({
               body.className = 'r-body'
               const title = make('span')
               title.className = 'r-title'
-              // Persian titles are a third of this index. Let the first strong
-              // character set the direction, as every server rendered Persian
-              // run on this site already does.
+              // Persian titles are a third of this index. Let the first strong character set the
+              // direction, as every server rendered Persian run on this site already does, and
+              // say which language it is: dir alone turns the text round and still leaves a
+              // screen reader reading Persian in an English voice. The index carries no language
+              // field, so it is read off the text, exactly as dir="auto" reads the direction.
               title.dir = 'auto'
+              if (persian.test(r.title)) title.lang = 'fa'
               title.textContent = r.title
               const sub = make('span')
               sub.className = 'r-sub'
               sub.dir = 'auto'
+              if (persian.test(r.sub)) sub.lang = 'fa'
               sub.textContent = r.sub
               body.append(title, sub)
               a.append(badge, body)
@@ -149,9 +156,21 @@ index.push({
             }
             empty.hidden = rows.length > 0
             const q = input.value.trim()
-            count.textContent = q
-              ? `${rows.length} result${rows.length === 1 ? '' : 's'} for "${q}"`
-              : `${data.length} entries`
+            // The query is echoed back inside an English sentence. Written as plain text, a
+            // Persian query drags the quotation marks round it to the wrong ends, and is read
+            // aloud in an English voice. It goes in its own element, isolated from the sentence
+            // and marked with its language, the same as a Persian result title.
+            count.textContent = ''
+            if (!q) {
+              count.textContent = `${data.length} entries`
+            } else {
+              count.append(`${rows.length} result${rows.length === 1 ? '' : 's'} for `)
+              const echo = make('bdi')
+              echo.dir = 'auto'
+              if (persian.test(q)) echo.lang = 'fa'
+              echo.textContent = q
+              count.append('\u201c', echo, '\u201d')
+            }
           }
 
           // A third of this index is Persian, and nothing folded it. An Arabic

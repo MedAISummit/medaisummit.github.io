@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro'
 import SpeakerCard from '../../../components/SpeakerCard.astro'
 import { allTalks, talkSlug, talkHeading, hasTalkPage, profileLabel, type Talk } from '../../../data/editions'
 import { bios2026, isBioHeading } from '../../../data/bios-2026'
-import { site } from '../../../data/site'
+import { site, pageUrl } from '../../../data/site'
 import { dayLabel, minutesBetween, toTehran } from '../../../lib/programme-time'
 
 export function getStaticPaths() {
@@ -45,7 +45,7 @@ const slot = (edition.programme ?? [])
   .find(({ session }) => session.speakerSlug === talk.slug)
 // Biographies survived only for the 2026 edition, and for many speakers only in Persian.
 const profile = edition.slug === '2026' ? bios2026[talk.slug] : undefined
-const canonical = new URL(`/editions/${edition.slug}/${talk.slug}`, site.url).href
+const canonical = pageUrl(`/editions/${edition.slug}/${talk.slug}`)
 
 const eventLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -88,8 +88,8 @@ const breadcrumbLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Editions', item: new URL('/editions', site.url).href },
-    { '@type': 'ListItem', position: 2, name: `${edition.title}, ${edition.year}`, item: new URL(`/editions/${edition.slug}`, site.url).href },
+    { '@type': 'ListItem', position: 1, name: 'Editions', item: pageUrl('/editions') },
+    { '@type': 'ListItem', position: 2, name: `${edition.title}, ${edition.year}`, item: pageUrl(`/editions/${edition.slug}`) },
     { '@type': 'ListItem', position: 3, name: heading.text, item: canonical },
   ],
 }
@@ -221,11 +221,12 @@ const breadcrumbLd = {
           <div class="bio">
             <h2>About the speaker</h2>
             {/*
-              Reproduced as the summit published them, which is why several are written in the
-              present or the future about an edition that has since finished. Correcting the
-              tense would be rewriting the source rather than keeping it.
+              Reproduced from the summit's own sites, which is why several are written in the
+              voice of a talk still to come. Correcting the tense would be rewriting the source
+              rather than keeping it. The note says only what the file header can support: when
+              these were written is not recorded anywhere this archive holds.
             */}
-            <p class="bio-note">As the summit published it, before the edition ran.</p>
+            <p class="bio-note">Reproduced as the summit published it.</p>
             {!profile.bio && profile.bioFa && (
               <p class="bio-note">This speaker was written up only in Persian.</p>
             )}

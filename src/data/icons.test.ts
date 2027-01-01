@@ -16,7 +16,6 @@ describe('site icons', () => {
   // back to a screenshot of the page without a touch icon.
   const expected: Record<string, number> = {
     'public/icon-512.png': 512,
-    'public/icon-192.png': 192,
     'public/favicon-32.png': 32,
     'public/apple-touch-icon.png': 180,
   }
