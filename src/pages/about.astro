@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro'
 import SectionHeading from '../components/SectionHeading.astro'
 import { site } from '../data/site'
 import { archiveQuestions } from '../data/faq-2026'
+import { objectives2026Fa } from '../data/objectives-2026'
 ---
 
 <Base title="About" description={site.description}>
@@ -84,6 +85,17 @@ import { archiveQuestions } from '../data/faq-2026'
             the center.
           </p>
         </blockquote>
+
+        <h3>Objectives</h3>
+        <p class="about-note">
+          The summit also set itself six objectives. They survive in one database only, the one
+          behind the English site, and all six are stored there in Persian: content that lived on
+          one site in the other site's language and was never translated. They are printed here as
+          they are, rather than put through a translation the summit never made.
+        </p>
+        <ul class="objectives" lang="fa" dir="rtl">
+          {objectives2026Fa.map((o) => <li>{o}</li>)}
+        </ul>
 
         <h2 id="questions">What people asked</h2>
         <p class="about-note">
@@ -207,6 +219,20 @@ import { archiveQuestions } from '../data/faq-2026'
   .prose p.about-note {
     font-size: 0.92rem;
     color: var(--ink-faint);
+  }
+  .objectives {
+    margin: 1rem 0 0;
+    padding-inline-start: 1.1rem;
+    border-inline-start: 2px solid var(--line-strong);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    font-size: 0.97rem;
+    color: var(--ink-soft);
+    /* Persian joins its letters; tracking breaks the script rather than spacing it. */
+    letter-spacing: 0;
+    line-height: 1.9;
   }
   /* Quoted Q and A. Same treatment as the mission and vision: a rule down the start edge says
      these are the summit's words, not the archive's. */

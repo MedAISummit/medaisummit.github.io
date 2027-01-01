@@ -4,6 +4,7 @@ import { programme2026 } from './programme-2026'
 import { committee2026 } from './committee-2026'
 import { bios2026 } from './bios-2026'
 import { archiveQuestions } from './faq-2026'
+import { objectives2026Fa } from './objectives-2026'
 
 const edition2026 = editions.find((e) => e.slug === '2026')!
 
@@ -215,7 +216,7 @@ describe('nothing gated reached the archive', () => {
   // These were behind payment or a sign-in on the live site: the paid recordings channel, the
   // in-person attendees channel and the live meeting room. The public Telegram channel is fine.
   it('publishes no private invite link or meeting room', () => {
-    const blob = JSON.stringify([programme2026, committee2026, bios2026, editions, archiveQuestions])
+    const blob = JSON.stringify([programme2026, committee2026, bios2026, editions, archiveQuestions, objectives2026Fa])
     expect(blob).not.toMatch(/t\.me\/\+/)
     expect(blob).not.toMatch(/skyroom/i)
     expect(blob).not.toMatch(/chat\.whatsapp/i)
@@ -304,6 +305,25 @@ describe('the questions kept from the summit FAQ', () => {
       /certificate/i,
     ]) {
       expect(blob, String(dead)).not.toMatch(dead)
+    }
+  })
+})
+
+describe('the objectives the summit set itself', () => {
+  it('are the six that survived, in the one language they were written in', () => {
+    expect(objectives2026Fa).toHaveLength(6)
+    for (const o of objectives2026Fa) {
+      expect(o, o.slice(0, 30)).toMatch(/[\u0600-\u06FF]/)
+      expect(o.trim().length, o.slice(0, 30)).toBeGreaterThan(30)
+    }
+  })
+
+  // Only one database held them and it held them in Persian. A row appearing in English would
+  // mean a translation had been made somewhere, and it was not made here.
+  it('are not quietly translated', () => {
+    for (const o of objectives2026Fa) {
+      const latin = (o.match(/[A-Za-z]/g) ?? []).length
+      expect(latin, o.slice(0, 30)).toBeLessThan(10)
     }
   })
 })
