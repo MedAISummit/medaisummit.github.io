@@ -49,6 +49,9 @@ export interface VerifyCopy {
   credential: Record<string, { kind: string; qualifier: string | null }>
   event: { title: string; dates: string }
   ownerNote: string
+  // The printed certificates name the summit's own two sites, which have closed. A holder
+  // arriving from the QR code lands somewhere the paper does not mention, and nothing said why.
+  provenance: string
   contactCta: string
   otherLanguage: { href: string; label: string }
 }
@@ -60,7 +63,8 @@ export const verifyCopy: Record<'en' | 'fa', VerifyCopy> = {
     idLabel: 'Certificate ID',
     idHint: 'Scan the QR code on the certificate, or type the ID printed under the recipient name. The MEDAI26- prefix is optional.',
     nameLabel: 'Recipient name',
-    nameHint: 'Type the name as it is printed on the certificate. Either the Latin or the Persian spelling works, a title such as Dr. can be left off, and the order of the names does not matter.',
+    nameHint:
+      'Type the name as it is printed on your own certificate. Where a certificate carries both the Latin and the Persian spelling either one works, and 73 of the 490 carry only one, so use the spelling in front of you. A title such as Dr. can be left off, and the order of the names does not matter.',
     submit: 'Verify',
     checking: 'Checking',
     whyName: 'The name is needed as well as the ID. This archive is published as plain files with no server behind it, so a record can only be opened by somebody who is holding the certificate. That is what keeps the list of recipients from being published along with it.',
@@ -99,7 +103,10 @@ export const verifyCopy: Record<'en' | 'fa', VerifyCopy> = {
       collaboration: { kind: 'Certificate of Contribution', qualifier: null },
     },
     event: { title: '2nd MedAI Summit', dates: '28 to 30 October 2026' },
-    ownerNote: 'Verification confirms that a certificate is genuine. The certificate file itself stays with the person it was awarded to.',
+    ownerNote:
+      'Verification confirms that a certificate is genuine. The certificate file itself stays with the person it was awarded to.',
+    provenance:
+      'Certificates issued in 2025 and 2026 print the address of the summit\u2019s own two sites. Those sites have closed and their addresses now lead here, which is why the page you are reading is at a different one. The records are the same records, taken from the two databases those sites ran on.',
     contactCta: 'Contact us',
     otherLanguage: { href: '/fa/verify', label: 'Persian' },
   },
@@ -112,7 +119,7 @@ export const verifyCopy: Record<'en' | 'fa', VerifyCopy> = {
       '\u06a9\u062f QR \u0631\u0648\u06cc \u06af\u0648\u0627\u0647\u06cc \u0631\u0627 \u0627\u0633\u06a9\u0646 \u06a9\u0646\u06cc\u062f \u06cc\u0627 \u0634\u0646\u0627\u0633\u0647\u200c\u0627\u06cc \u0631\u0627 \u06a9\u0647 \u0632\u06cc\u0631 \u0646\u0627\u0645 \u062f\u0627\u0631\u0646\u062f\u0647 \u0686\u0627\u067e \u0634\u062f\u0647 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f. \u0646\u0648\u0634\u062a\u0646 \u067e\u06cc\u0634\u0648\u0646\u062f \u2066MEDAI26-\u2069 \u0627\u0644\u0632\u0627\u0645\u06cc \u0646\u06cc\u0633\u062a.',
     nameLabel: '\u0646\u0627\u0645 \u062f\u0627\u0631\u0646\u062f\u0647\u0654 \u06af\u0648\u0627\u0647\u06cc',
     nameHint:
-      '\u0646\u0627\u0645 \u0631\u0627 \u0647\u0645\u0627\u0646\u200c\u06af\u0648\u0646\u0647 \u06a9\u0647 \u0631\u0648\u06cc \u06af\u0648\u0627\u0647\u06cc \u0686\u0627\u067e \u0634\u062f\u0647 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f. \u0646\u0648\u0634\u062a\u0646 \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u06cc\u0627 \u0644\u0627\u062a\u06cc\u0646 \u0647\u0631 \u062f\u0648 \u067e\u0630\u06cc\u0631\u0641\u062a\u0647 \u0627\u0633\u062a\u060c \u0622\u0648\u0631\u062f\u0646 \u0639\u0646\u0648\u0627\u0646\u06cc \u0645\u0627\u0646\u0646\u062f \u062f\u06a9\u062a\u0631 \u0644\u0627\u0632\u0645 \u0646\u06cc\u0633\u062a \u0648 \u062a\u0631\u062a\u06cc\u0628 \u0646\u0627\u0645 \u0648 \u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u06cc \u0627\u0647\u0645\u06cc\u062a\u06cc \u0646\u062f\u0627\u0631\u062f.',
+      '\u0646\u0627\u0645 \u0631\u0627 \u0647\u0645\u0627\u0646\u200c\u06af\u0648\u0646\u0647 \u06a9\u0647 \u0631\u0648\u06cc \u06af\u0648\u0627\u0647\u06cc \u062e\u0648\u062f\u062a\u0627\u0646 \u0686\u0627\u067e \u0634\u062f\u0647 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f. \u0627\u06af\u0631 \u06af\u0648\u0627\u0647\u06cc \u0647\u0631 \u062f\u0648 \u0627\u0645\u0644\u0627\u06cc \u0641\u0627\u0631\u0633\u06cc \u0648 \u0644\u0627\u062a\u06cc\u0646 \u0631\u0627 \u062f\u0627\u0631\u062f \u0647\u0631 \u06a9\u062f\u0627\u0645 \u067e\u0630\u06cc\u0631\u0641\u062a\u0647 \u0627\u0633\u062a\u060c \u0648 \u06f7\u06f3 \u06af\u0648\u0627\u0647\u06cc \u0627\u0632 \u06f4\u06f9\u06f0 \u062a\u0646\u0647\u0627 \u06cc\u06a9 \u0627\u0645\u0644\u0627 \u062f\u0627\u0631\u0646\u062f\u060c \u067e\u0633 \u0647\u0645\u0627\u0646 \u0631\u0627 \u06a9\u0647 \u067e\u06cc\u0634 \u0631\u0648\u06cc \u0634\u0645\u0627\u0633\u062a \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f. \u0622\u0648\u0631\u062f\u0646 \u0639\u0646\u0648\u0627\u0646\u06cc \u0645\u0627\u0646\u0646\u062f \u062f\u06a9\u062a\u0631 \u0644\u0627\u0632\u0645 \u0646\u06cc\u0633\u062a \u0648 \u062a\u0631\u062a\u06cc\u0628 \u0646\u0627\u0645 \u0648 \u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u06cc \u0627\u0647\u0645\u06cc\u062a\u06cc \u0646\u062f\u0627\u0631\u062f.',
     submit: '\u0628\u0631\u0631\u0633\u06cc',
     checking: '\u062f\u0631 \u062d\u0627\u0644 \u0628\u0631\u0631\u0633\u06cc',
     whyName:
@@ -174,6 +181,8 @@ export const verifyCopy: Record<'en' | 'fa', VerifyCopy> = {
     },
     ownerNote:
       '\u0627\u0639\u062a\u0628\u0627\u0631\u0633\u0646\u062c\u06cc \u062a\u0646\u0647\u0627 \u0627\u0635\u0627\u0644\u062a \u06af\u0648\u0627\u0647\u06cc \u0631\u0627 \u062a\u0623\u06cc\u06cc\u062f \u0645\u06cc\u200c\u06a9\u0646\u062f. \u0641\u0627\u06cc\u0644 \u06af\u0648\u0627\u0647\u06cc \u062f\u0631 \u0627\u062e\u062a\u06cc\u0627\u0631 \u062e\u0648\u062f \u062f\u0627\u0631\u0646\u062f\u0647 \u0627\u0633\u062a.',
+    provenance:
+      '\u06af\u0648\u0627\u0647\u06cc\u200c\u0647\u0627\u06cc \u06f1\u06f4\u06f0\u06f4 \u0648 \u06f1\u06f4\u06f0\u06f5 \u0646\u0634\u0627\u0646\u06cc \u062f\u0648 \u0633\u0627\u06cc\u062a \u062e\u0648\u062f\u0650 \u0631\u0648\u06cc\u062f\u0627\u062f \u0631\u0627 \u0686\u0627\u067e \u06a9\u0631\u062f\u0647\u200c\u0627\u0646\u062f. \u0622\u0646 \u0633\u0627\u06cc\u062a\u200c\u0647\u0627 \u0628\u0633\u062a\u0647 \u0634\u062f\u0647\u200c\u0627\u0646\u062f \u0648 \u0646\u0634\u0627\u0646\u06cc\u200c\u0634\u0627\u0646 \u0627\u06a9\u0646\u0648\u0646 \u0628\u0647 \u0647\u0645\u06cc\u0646\u200c\u062c\u0627 \u0645\u06cc\u200c\u0631\u0633\u062f\u061b \u0628\u0647 \u0647\u0645\u06cc\u0646 \u062f\u0644\u06cc\u0644 \u0635\u0641\u062d\u0647\u200c\u0627\u06cc \u06a9\u0647 \u0645\u06cc\u200c\u0628\u06cc\u0646\u06cc\u062f \u0646\u0634\u0627\u0646\u06cc \u062f\u06cc\u06af\u0631\u06cc \u062f\u0627\u0631\u062f. \u0631\u06a9\u0648\u0631\u062f\u0647\u0627 \u0647\u0645\u0627\u0646 \u0631\u06a9\u0648\u0631\u062f\u0647\u0627 \u0647\u0633\u062a\u0646\u062f \u0648 \u0627\u0632 \u0647\u0645\u0627\u0646 \u062f\u0648 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647\u200c\u0627\u06cc \u0628\u0631\u062f\u0627\u0634\u062a\u0647 \u0634\u062f\u0647\u200c\u0627\u0646\u062f \u06a9\u0647 \u0622\u0646 \u0633\u0627\u06cc\u062a\u200c\u0647\u0627 \u0631\u0648\u06cc \u0622\u0646 \u06a9\u0627\u0631 \u0645\u06cc\u200c\u06a9\u0631\u062f\u0646\u062f.',
     contactCta: '\u062a\u0645\u0627\u0633 \u0628\u0627 \u0645\u0627',
     otherLanguage: { href: '/verify', label: 'English' },
   },

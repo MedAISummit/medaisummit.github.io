@@ -55,3 +55,21 @@ describe('layout helpers', () => {
     expect(css).toMatch(/\.container\.narrow\s*\{[^}]*max-width:\s*760px/)
   })
 })
+
+describe('the hint matches what the records can do', () => {
+  it('does not promise a spelling a certificate may not carry', () => {
+    // 73 of the 490 certificates have a Latin name and no Persian one, so the earlier wording,
+    // "either the Latin or the Persian spelling works", was a promise the records cannot keep:
+    // a holder of one of those typing Persian gets nothing back and is told it is unconfirmed.
+    expect(verifyCopy.en.nameHint).not.toMatch(/either the latin or the persian/i)
+    expect(verifyCopy.en.nameHint).toContain('73 of the 490')
+  })
+
+  it('explains why the address differs from the printed certificate', () => {
+    // The paper names the summit's own two sites, which have closed, so a holder following the
+    // printed QR code lands somewhere the certificate does not mention.
+    for (const locale of ['en', 'fa'] as const) {
+      expect(verifyCopy[locale].provenance.length, locale).toBeGreaterThan(60)
+    }
+  })
+})

@@ -13,8 +13,16 @@
 //
 // WHAT THIS STILL DOES NOT STOP, stated plainly: a person who already knows one specific name can
 // confirm whether that person holds a certificate, by sweeping the id space against that name. It
-// costs hours of dedicated computation per name and reveals nothing beyond a yes or a no. The list
-// of names itself stays out of reach, which is the property worth having.
+// costs hours of dedicated computation per name and reveals nothing beyond a yes or a no.
+//
+// And for some holders the name is not a secret to begin with, because this archive prints it.
+// Measured against the registry rather than guessed at: the archive publishes 97 distinct names
+// across its speaker and committee pages, and 31 of the 490 certificates belong to somebody it
+// names, every one of them a speaker's certificate of appreciation. For those 31 the name half of
+// the key is public and the id sweep is the whole of the protection. For the other 459, almost all
+// of them attendees, the archive names nobody, so an attacker needs a name from somewhere else
+// first. That asymmetry is the real shape of this: strong for the attendee roster, which is the
+// list worth protecting, and weak for the people already on the programme.
 //
 // Deliberately absent from every record: email addresses, phone numbers, usernames, account ids,
 // file paths and checksums. The live page never showed those either.
