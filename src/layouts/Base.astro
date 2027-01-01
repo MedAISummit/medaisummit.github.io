@@ -100,7 +100,8 @@ const allLd = [...baseLd, ...pageLd]
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
     <Nav />
-    <main id="main">
+    <!-- tabindex so the skip link actually moves focus here, not just the scroll position. -->
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />

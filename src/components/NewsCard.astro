@@ -4,8 +4,11 @@ import { allPhotos } from '../data/photos'
 interface Props {
   item: NewsItem
   featured?: boolean
+  // The lead story on the news page stands before any h2, so it is an h2 itself.
+  level?: 'h2' | 'h3'
 }
-const { item, featured = false } = Astro.props
+const { item, featured = false, level = 'h3' } = Astro.props
+const Title = level
 const link = item.href ?? (item.body ? `/news/${item.slug}` : undefined)
 // Three of the highlight cards now link to talk pages inside this archive, so
 // an href is no longer proof that the link leaves the site. Opening an internal
@@ -55,7 +58,7 @@ const dateLabel = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short'
         )
       }
     </div>
-    <h3 class="news-title">{item.title}</h3>
+    <Title class="news-title">{item.title}</Title>
     <p class="news-ex">{item.excerpt}</p>
     {
       link && !external && (

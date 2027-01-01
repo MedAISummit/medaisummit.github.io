@@ -5,8 +5,11 @@ import { editionPhotos } from '../data/photos'
 interface Props {
   editions: Edition[]
   showUpcoming?: boolean
+  // h3 under a section heading on the home page, h2 where the list is the page.
+  level?: 'h2' | 'h3'
 }
-const { editions, showUpcoming = false } = Astro.props
+const { editions, showUpcoming = false, level = 'h3' } = Astro.props
+const Title = level
 const pad = (n: number) => String(n).padStart(2, '0')
 // The card that opens an edition shows the picture that opens it, so the list reads as two
 // editions rather than as two paragraphs. A plain image, not a plate: the card is itself a link
@@ -32,7 +35,7 @@ const lead = (slug: string) => {
             <span class="index-num">Upcoming</span>
             <span class="chip chip-quiet">To be announced</span>
           </div>
-          <h3 class="tl-title">The next edition</h3>
+          <Title class="tl-title">The next edition</Title>
           <p class="tl-tag">Dates for the next summit are shared on the channel first. Follow to hear when the call for talks opens.</p>
           <span class="tl-link">
             Follow for updates
@@ -52,7 +55,7 @@ const lead = (slug: string) => {
         </div>
         <div class="tl-marker">
           <span class="tl-year">{e.year}</span>
-          {e.jalaliYear && <span class="tl-jalali" dir="rtl">{e.jalaliYear}</span>}
+          {e.jalaliYear && <span class="tl-jalali" lang="fa" dir="rtl">{e.jalaliYear}</span>}
         </div>
         <a href={`/editions/${e.slug}`} class="tl-card has-pic">
           <div class="tl-body">
@@ -60,7 +63,7 @@ const lead = (slug: string) => {
             <span class="index-num">Edition {pad(e.number)}</span>
             <span class="chip">{e.format}</span>
           </div>
-          <h3 class="tl-title">{e.title}</h3>
+          <Title class="tl-title">{e.title}</Title>
           <p class="tl-dates">{e.dates}</p>
           <p class="tl-tag">{e.tagline}</p>
           <div class="tl-stats">

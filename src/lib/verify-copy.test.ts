@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { verifyCopy } from './verify-copy'
 
-const keys = (o: Record<string, unknown>): string[] => Object.keys(o).sort()
+const keys = (o: object): string[] => Object.keys(o).sort()
 
 describe('verify copy', () => {
   it('says the same things in both languages', () => {

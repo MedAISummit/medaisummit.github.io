@@ -36,13 +36,13 @@ const linkAttrs = href ? { href } : {}
     }
     <div class="sp-names">
       <p class="sp-name">{speaker.name}</p>
-      {speaker.nameFa && speaker.nameFa !== speaker.name && <p class="sp-name-fa" dir="rtl">{speaker.nameFa}</p>}
+      {speaker.nameFa && speaker.nameFa !== speaker.name && <p class="sp-name-fa" lang="fa" dir="rtl">{speaker.nameFa}</p>}
       {speaker.role && <p class="sp-role">{speaker.role}</p>}
     </div>
     {speaker.affiliation && <span class="chip">{speaker.affiliation}</span>}
   </div>
   {speaker.talk && <p class="sp-talk">{speaker.talk}</p>}
-  {speaker.talkFa && <p class="sp-talk-fa" dir="rtl">{speaker.talkFa}</p>}
+  {speaker.talkFa && <p class="sp-talk-fa" lang="fa" dir="rtl">{speaker.talkFa}</p>}
   {
     !href && speaker.profile && (
       <a class="sp-profile" href={speaker.profile} target="_blank" rel="noopener">
