@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pastEditions, speakerSlug, hasTalkPage } from './editions'
+import { allTalks, pastEditions, speakerSlug, hasTalkPage, talksElsewhere } from './editions'
 import { bios2026, isBioHeading } from './bios-2026'
 import { dayLabel, minutesBetween, toTehran } from '../lib/programme-time'
 
@@ -76,5 +76,39 @@ describe('biography headings', () => {
 
   it('leaves every heading free of sentence punctuation', () => {
     for (const h of marked.filter((m) => m.head)) expect(h.p.trim(), h.slug).not.toMatch(/[.!?]$/)
+  })
+})
+
+describe('speakers who came twice', () => {
+  const both = allTalks.filter((t) => talksElsewhere(t).length > 0)
+
+  it('finds all three, in both directions', () => {
+    expect(both.length).toBe(6)
+    expect([...new Set(both.map((t) => t.speaker.nameFa))].length).toBe(3)
+  })
+
+  it('matches the person whose two slugs differ', () => {
+    // The two databases spelled one family name differently, so the slug alone finds two of the
+    // three. The Persian spelling is identical in both rows and is what settles it.
+    const rad = allTalks.find((t) => t.slug === 'hamidreza-saligheh-rad')
+    expect(rad, '2025 slug').toBeDefined()
+    expect(talksElsewhere(rad!).map((t) => t.slug)).toEqual(['hamidreza-saligherad'])
+  })
+
+  it('never links a talk to itself or to its own edition', () => {
+    for (const t of allTalks) {
+      for (const other of talksElsewhere(t)) {
+        expect(other.edition.slug, t.slug).not.toBe(t.edition.slug)
+      }
+    }
+  })
+
+  it('pairs each match both ways', () => {
+    // A one directional link would leave a reader on one page knowing, and on the other not.
+    for (const t of both) {
+      for (const other of talksElsewhere(t)) {
+        expect(talksElsewhere(other).some((back) => back.slug === t.slug && back.edition.slug === t.edition.slug), `${t.slug} <-> ${other.slug}`).toBe(true)
+      }
+    }
   })
 })

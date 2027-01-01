@@ -276,6 +276,24 @@ export const allTalks: Talk[] = editions.flatMap((e) =>
   e.speakers.filter(hasTalkPage).map((speaker) => ({ edition: e, speaker, slug: talkSlug(speaker) })),
 )
 
+/**
+ * The same person's talk in another edition, where there is one.
+ *
+ * Three people spoke at both. Matching on the slug alone finds two of them and misses the third,
+ * because the two databases spelled one family name differently and so produced two slugs for
+ * one person: hamidreza-saligheh-rad in 2025 and hamidreza-saligherad in 2026. The Persian
+ * spelling is identical in both rows, which is the signal that settles it, so a match is the same
+ * slug or the same Persian name. No pair of different people in these two editions shares
+ * either, which was checked against the data rather than assumed.
+ */
+export const talksElsewhere = (talk: Talk): Talk[] =>
+  allTalks.filter(
+    (other) =>
+      other.edition.slug !== talk.edition.slug &&
+      (other.slug === talk.slug ||
+        Boolean(other.speaker.nameFa && other.speaker.nameFa === talk.speaker.nameFa)),
+  )
+
 /** Resolve one talk from an edition slug and a talk slug. */
 export const getTalk = (editionSlug: string, slug: string): Talk | undefined => {
   const edition = getEdition(editionSlug)
