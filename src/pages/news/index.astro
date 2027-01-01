@@ -2,10 +2,9 @@
 import Base from '../../layouts/Base.astro'
 import SectionHeading from '../../components/SectionHeading.astro'
 import NewsCard from '../../components/NewsCard.astro'
-import { featuredNews, restNews, mediaMentions } from '../../data/news'
+import { featuredNews, restNews } from '../../data/news'
 import { site } from '../../data/site'
 
-const fmt = (d: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d))
 ---
 
 <Base
@@ -21,7 +20,7 @@ const fmt = (d: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month
           level="h1"
           eyebrow="Newsletter"
           title="News from the summit"
-          lede="Announcements, recaps and talk highlights. The big things go out on the channel first."
+          lede="Announcements, recaps and talk highlights, kept as they were written. Both editions have finished."
         />
       </div>
     </div>
@@ -40,7 +39,7 @@ const fmt = (d: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month
       {
         restNews.length > 0 && (
           <section class="block" aria-labelledby="highlights-heading">
-            <h2 id="highlights-heading" class="block-title">Recent highlights</h2>
+            <h2 id="highlights-heading" class="block-title">Everything else, newest first</h2>
             <div class="grid reveal">
               {restNews.map((item) => (
                 <NewsCard item={item} />
@@ -50,41 +49,14 @@ const fmt = (d: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month
         )
       }
 
-      <section class="block" aria-labelledby="media-heading">
-        <h2 id="media-heading" class="block-title">In the media</h2>
-        {
-          mediaMentions.length > 0 ? (
-            <ul class="media reveal" role="list">
-              {mediaMentions.map((m) => (
-                <li class="media-row">
-                  <a href={m.url} target="_blank" rel="noopener">
-                    <span class="media-outlet">{m.outlet}</span>
-                    <span class="media-title">{m.title}</span>
-                    <span class="media-date">{fmt(m.date)}</span>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div class="media-empty reveal">
-              <p>Coverage of the summit will be collected here as it appears.</p>
-              <p class="media-empty-sub">
-                Written about MedAI Summit, or planning to? <a href={site.contact} target="_blank" rel="noopener">Tell the team</a> and we will add it.
-              </p>
-            </div>
-          )
-        }
-      </section>
-
       <div class="signup reveal">
         <div>
-          <p class="eyebrow">The newsletter</p>
-          <h2 class="signup-title">Get the next edition in your feed.</h2>
-          <p class="signup-text">There is no sign-up form to fill in. The channel is the newsletter: announcements, the call for talks and every recording land there first.</p>
+          <p class="eyebrow">The channel</p>
+          <h2 class="signup-title">Where all of this was written down first</h2>
+          <p class="signup-text">Every announcement on this page went out on the summit's Telegram channel before it went anywhere else, and the channel is still standing. Nothing new is posted there now. The sixteen talks of the first edition are on YouTube; the second edition's were never published.</p>
         </div>
-        <a href={site.channel} class="btn btn-primary" target="_blank" rel="noopener">
-          Follow on Telegram
+        <a href={site.youtube} class="btn btn-primary" target="_blank" rel="noopener">
+          Watch the 2025 talks
           <svg class="arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
       </div>
@@ -112,58 +84,6 @@ const fmt = (d: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month
     gap: clamp(1.1rem, 3vw, 1.6rem);
   }
 
-  .media {
-    list-style: none;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .media-row a {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    gap: 0.3rem 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .media-row a:hover .media-title {
-    color: var(--pine);
-  }
-  .media-outlet {
-    grid-column: 1;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--pine);
-  }
-  .media-title {
-    grid-column: 1;
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    color: var(--ink);
-  }
-  .media-date {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    align-self: center;
-    color: var(--ink-faint);
-    font-size: 0.85rem;
-  }
-  .media-empty {
-    padding: 1.8rem;
-    background: var(--paper-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    color: var(--ink-soft);
-  }
-  .media-empty-sub {
-    margin-top: 0.5rem;
-    font-size: 0.94rem;
-    color: var(--ink-faint);
-  }
-  .media-empty a {
-    color: var(--pine);
-    font-weight: 600;
-  }
 
   .signup {
     display: flex;

@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro'
+import Plate from '../../components/Plate.astro'
 import { news } from '../../data/news'
+import { allPhotos } from '../../data/photos'
 import { site } from '../../data/site'
 
 export function getStaticPaths() {
@@ -13,6 +15,13 @@ const { item } = Astro.props
 const dateLabel = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(
   new Date(item.date),
 )
+// The photograph, with the description and caption photos.ts already holds for
+// it. A bare img cropped it to 2:1 and used the headline as its alt text, which
+// made a screen reader read the same sentence twice in a row.
+const photo = item.image ? allPhotos.find((p) => p.src === item.image) : undefined
+// Which edition this story is about, so the page can send a reader to the full
+// record of it rather than offering every article the same 2025 recordings.
+const edition = item.date < '2026-01-01' ? '2025' : '2026'
 ---
 
 <Base
@@ -35,14 +44,33 @@ const dateLabel = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long',
       </div>
       <h1 class="post-title">{item.title}</h1>
       <p class="lede post-lede">{item.excerpt}</p>
-      {item.image && <img class="post-img" src={item.image} alt={item.title} width="1200" height="600" loading="eager" decoding="async" />}
+      {photo && (
+        <div class="post-plate">
+          <Plate {...photo} />
+        </div>
+      )}
       <div class="prose">
         {item.body?.map((p) => <p>{p}</p>)}
       </div>
 
+      <p class="post-more">
+        The full record of this edition, every speaker and every talk, is on the{' '}
+        <a href={`/editions/${edition}`}>{edition === '2025' ? 'first' : 'second'} edition page</a>.
+      </p>
+
       <div class="post-cta">
-        <a href={site.youtube} class="btn btn-primary" target="_blank" rel="noopener">Watch the 2025 talks</a>
-        <a href={site.channel} class="btn btn-ghost" target="_blank" rel="noopener">Follow the summit</a>
+        {
+          edition === '2025' ? (
+            <a href={site.youtube} class="btn btn-primary" target="_blank" rel="noopener">
+              Watch the 2025 talks
+            </a>
+          ) : (
+            <a href="/editions/2026" class="btn btn-primary">
+              The second edition in full
+            </a>
+          )
+        }
+        <a href={site.channel} class="btn btn-ghost" target="_blank" rel="noopener">The summit's channel</a>
       </div>
     </div>
   </article>
@@ -90,13 +118,13 @@ const dateLabel = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long',
     margin-top: 1.2rem;
     max-width: 60ch;
   }
-  .post-img {
-    width: 100%;
-    aspect-ratio: 2 / 1;
-    object-fit: cover;
-    margin-top: 2rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
+  .post-plate {
+    margin-top: 2.2rem;
+  }
+  .post-more {
+    margin-top: 1.8rem;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
   }
   .prose {
     margin-top: 2rem;

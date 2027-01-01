@@ -1,12 +1,20 @@
 ---
 import type { NewsItem } from '../data/news'
+import { allPhotos } from '../data/photos'
 interface Props {
   item: NewsItem
   featured?: boolean
 }
 const { item, featured = false } = Astro.props
 const link = item.href ?? (item.body ? `/news/${item.slug}` : undefined)
-const external = Boolean(item.href)
+// Three of the highlight cards now link to talk pages inside this archive, so
+// an href is no longer proof that the link leaves the site. Opening an internal
+// page in a new tab, with an outward arrow on it, would simply be a lie.
+const external = Boolean(item.href?.startsWith('http'))
+// A photograph's description belongs with the photograph. Using the headline as
+// the alt text made a screen reader say the same sentence twice: once as the
+// card's title, and again as the description of the picture above it.
+const photo = item.image ? allPhotos.find((p) => p.src === item.image) : undefined
 const Tag = link ? 'a' : 'div'
 const attrs = link ? (external ? { href: link, target: '_blank', rel: 'noopener' } : { href: link }) : {}
 const dateLabel = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(
@@ -18,7 +26,7 @@ const dateLabel = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short'
   <div class="news-media">
     {
       item.image ? (
-        <img class="news-img" src={item.image} alt={item.title} loading="lazy" decoding="async" />
+        <img class="news-img" src={item.image} alt={photo?.alt ?? item.title} loading="lazy" decoding="async" />
       ) : (
         <div class="news-fallback" aria-hidden="true">
           <svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet">
