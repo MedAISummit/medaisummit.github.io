@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { editions, talkSlug, allTalks } from './editions'
+import { editions, talkSlug, allTalks, profileLabel } from './editions'
 import { programme2026 } from './programme-2026'
 import { committee2026 } from './committee-2026'
 import { bios2026 } from './bios-2026'
@@ -218,5 +218,51 @@ describe('nothing gated reached the archive', () => {
     expect(blob).not.toMatch(/t\.me\/\+/)
     expect(blob).not.toMatch(/skyroom/i)
     expect(blob).not.toMatch(/chat\.whatsapp/i)
+  })
+})
+
+describe('speaker roles and profile links', () => {
+  const ed2026 = editions.find((e) => e.slug === '2026')!
+  const ed2025 = editions.find((e) => e.slug === '2025')!
+
+  // What the two databases actually held for the 2026 speakers. Pinned so that a regeneration
+  // that silently drops a field is a failing test rather than a quieter page.
+  it('carry what the databases recorded', () => {
+    expect(ed2026.speakers.filter((s) => s.role).length).toBe(35)
+    expect(ed2026.speakers.filter((s) => s.profile).length).toBe(33)
+    expect(ed2026.speakers.filter((s) => s.affiliation).length).toBe(35)
+  })
+
+  // The 2025 edition's speaker records never held a role or a social link, only an affiliation.
+  // This states what was migrated; it is not a rule against adding more if a source turns up.
+  it('are a 2026 record, because 2025 held neither', () => {
+    expect(ed2025.speakers.filter((s) => s.role || s.profile)).toHaveLength(0)
+    expect(ed2025.speakers.filter((s) => s.affiliation).length).toBe(15)
+  })
+
+  it('state the role in English', () => {
+    for (const s of ed2026.speakers) {
+      if (s.role) expect(s.role, s.name).not.toMatch(/[\u0600-\u06FF]/)
+    }
+  })
+
+  // One stored 'linkedin' row was the admin form a staff member had open at the time
+  // (/admin/collections/speakers/create), and the two sites it would point at are both gone, so
+  // a profile link may never lead back to either.
+  it('lead somewhere that still answers', () => {
+    for (const s of editions.flatMap((e) => e.speakers)) {
+      if (!s.profile) continue
+      expect(s.profile, s.name).toMatch(/^https:\/\//)
+      expect(s.profile, s.name).not.toMatch(/medaisummit\.(ir|org)/i)
+      expect(s.profile, s.name).not.toMatch(/\/admin\//)
+    }
+  })
+
+  it('are labelled by where they actually go', () => {
+    expect(profileLabel('https://www.linkedin.com/in/someone')).toBe('Profile on LinkedIn')
+    expect(profileLabel('https://linkedin.com/in/someone')).toBe('Profile on LinkedIn')
+    expect(profileLabel('https://thisiskazzi.github.io/')).toBe('Website')
+    // A host that merely contains the string is not LinkedIn.
+    expect(profileLabel('https://linkedin.com.example.org/x')).toBe('Website')
   })
 })

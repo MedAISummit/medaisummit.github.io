@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro'
 import SpeakerCard from '../../../components/SpeakerCard.astro'
-import { allTalks, talkSlug, talkHeading, hasTalkPage, type Talk } from '../../../data/editions'
+import { allTalks, talkSlug, talkHeading, hasTalkPage, profileLabel, type Talk } from '../../../data/editions'
 import { bios2026 } from '../../../data/bios-2026'
 import { site } from '../../../data/site'
 
@@ -101,7 +101,17 @@ const breadcrumbLd = {
         <div>
           <p class="th-name">{speaker.name}</p>
           {speaker.nameFa && <p class="th-name-fa" dir="rtl">{speaker.nameFa}</p>}
+          {speaker.role && <p class="th-role">{speaker.role}</p>}
           {speaker.affiliation && <span class="chip">{speaker.affiliation}</span>}
+          {
+            speaker.profile && (
+              <p class="th-profile">
+                <a href={speaker.profile} target="_blank" rel="noopener">
+                  {profileLabel(speaker.profile)}
+                </a>
+              </p>
+            )
+          }
         </div>
       </div>
     </div>
@@ -255,6 +265,22 @@ const breadcrumbLd = {
     font-size: 0.92rem;
     color: var(--ink-faint);
     margin-bottom: 0.4rem;
+  }
+  .th-role {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+  }
+  .th-profile {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+  .th-profile a {
+    color: var(--pine);
+  }
+  .th-profile a:hover {
+    text-decoration: underline;
   }
   .pt-0 {
     padding-top: 0;
