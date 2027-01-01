@@ -4,6 +4,15 @@ import SectionHeading from '../components/SectionHeading.astro'
 import Stats from '../components/Stats.astro'
 import EditionTimeline from '../components/EditionTimeline.astro'
 import SpeakerCard from '../components/SpeakerCard.astro'
+import Plate from '../components/Plate.astro'
+import { inPerson2026, edition2025Photos, type Photo } from '../data/photos'
+// Name the two pictures this page uses, so reordering the list cannot silently swap one of them
+// for a different room.
+const pic = (list: readonly Photo[], file: string): Photo => {
+  const found = list.find((p) => p.src.endsWith(`/${file}`))
+  if (!found) throw new Error(`no photograph named ${file}`)
+  return found
+}
 import { site } from '../data/site'
 import { pastEditions, editions, talkSlug } from '../data/editions'
 
@@ -11,10 +20,19 @@ const latest = pastEditions[0]
 // Only speakers who have a talk page to link to, so none of these cards is a dead end.
 const featured = latest ? latest.speakers.filter((s) => s.talk).slice(0, 6) : []
 const totalSpeakers = editions.reduce((n, e) => n + e.speakers.length, 0)
+// Read off the stat rows rather than typed into the sentence, so the opening paragraph cannot
+// drift away from the figures printed two screens below it.
+const totalTalks = editions.reduce(
+  (n, e) => n + Number(e.stats.find((x) => /^Talks/.test(x.label))?.value ?? 0),
+  0,
+)
 // The aside this feeds is labelled "First edition, by field", so it has to come from the first
 // edition and not from whichever one is newest. The 2026 edition ran no survey of fields.
 const firstEdition = editions.find((e) => e.number === 1)
 const audience = firstEdition ? firstEdition.disciplines.slice(0, 5) : []
+// The breakdown is of the people who gave a field, which is fewer than the number who came, so
+// the card says what the figure is rather than letting it read as the attendance.
+const audienceTotal = firstEdition ? firstEdition.disciplines.reduce((n, d) => n + d.count, 0) : 0
 const institutions = [
   'Mayo Clinic',
   'World Health Organization',
@@ -39,21 +57,37 @@ const institutions = [
           Certificates still verify here: <a href="/verify">check a certificate</a>.
         </span>
       </p>
-      <p class="eyebrow">The MedAI Summit archive</p>
-      <h1 class="hero-title">
-        Where <em>AI</em> meets medicine, kept on the record.
-      </h1>
-      <p class="lede hero-lede">
-        MedAI Summit is a yearly summit on artificial intelligence in medicine. This site is its
-        public archive. Every edition, every speaker and every talk stays here, open to revisit or
-        watch for the first time.
-      </p>
-      <div class="hero-cta">
-        <a href="/editions" class="btn btn-primary">
-          Browse editions
-          <svg class="arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-        </a>
-        <a href={site.channel} class="btn btn-ghost" target="_blank" rel="noopener">Follow on Telegram</a>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">The MedAI Summit archive</p>
+          <h1 class="hero-title">
+            Where <em>AI</em> meets medicine, kept on the record
+          </h1>
+          <p class="lede hero-lede">
+            Two editions, {totalSpeakers} speakers and {totalTalks} talks on artificial intelligence in medicine. The
+            summit is over for this year. Everything it produced stays here: the programme of each
+            day, who spoke and on what, the talks that are public to watch, and the certificate
+            check for anyone who took part.
+          </p>
+          <div class="hero-cta">
+            <a href="/editions" class="btn btn-primary">
+              Browse editions
+              <svg class="arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </a>
+            <a href="/verify" class="btn btn-ghost">Check a certificate</a>
+          </div>
+        </div>
+
+        {/*
+          The archive had no picture of either edition on it, while the summit's own channel has
+          several hundred. Two plates, one from each edition, say in a second what the page then
+          says in words: this happened twice, in a real room, with real people in it.
+        */}
+        <div class="hero-plates">
+          <Plate {...pic(inPerson2026, 'in-person-panel.webp')} priority />
+          <Plate {...pic(edition2025Photos, 'team-2025.webp')} />
+        </div>
       </div>
 
       <div class="cred">
@@ -69,8 +103,6 @@ const institutions = [
         <div><dt>Since</dt><dd>{editions[editions.length - 1]?.year}</dd></div>
       </dl>
     </div>
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-glow-2" aria-hidden="true"></div>
     <svg class="hero-line" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
       {
         Array.from({ length: 13 }).map((_, i) => (
@@ -89,8 +121,14 @@ const institutions = [
     latest && (
       <section class="section">
         <div class="container">
-          <div class="reveal">
-            <SectionHeading index="01" eyebrow={`First edition, ${latest.year}`} title="What the first edition looked like" lede="One edition in, held online across two days in October 2025. These are the figures that actually showed up." />
+          <div class="reveal ed-head">
+            <SectionHeading
+              index="01"
+              eyebrow={`Latest edition, ${latest.year}`}
+              title={`What the ${latest.year} edition came to`}
+              lede={`${latest.dates}, ${latest.format === 'Hybrid' ? 'online and in Tehran' : 'online'}. These are the figures that actually showed up.`}
+            />
+            <Plate {...pic(inPerson2026, 'in-person-group.webp')} />
           </div>
           <div class="reveal numbers">
             <Stats stats={latest.stats} />
@@ -137,24 +175,23 @@ const institutions = [
       <section class="section band">
         <div class="container invite">
           <div class="reveal invite-copy">
-            <p class="eyebrow">For invited speakers</p>
-            <h2 class="invite-title">Say it once here, and it keeps working for you.</h2>
+            <p class="eyebrow">Who came</p>
+            <h2 class="invite-title">Mostly clinicians, and not only clinicians</h2>
             <p class="invite-text">
-              We invited you because your work belongs in this conversation, and the audience is the
-              reason to give it your time. At the first edition, more than 500 people joined from
-              Iran, Colombia, India and Tajikistan. Most were clinicians, alongside engineers,
-              computer scientists, nurses, pharmacists and lab scientists. These are people who can
-              act on what you present, not a general crowd.
+              More than 500 people joined the first edition, from Iran, Colombia, India and
+              Tajikistan. Four in five of them worked in medicine or dentistry. The rest were
+              engineers, computer scientists, nurses, pharmacists and laboratory scientists, which
+              is why the talks were built to be followed without a background in the other half of
+              the subject.
             </p>
             <p class="invite-text">
-              Your talk does not end when you stop sharing your screen. Every talk at the first
-              edition was recorded and subtitled in English, and they are on the summit's YouTube
-              channel, where clinicians still find them months later with your name and affiliation
-              on them. The 2026 sessions were recorded too, and went to the people who registered
-              for them. You bring the talk, and we handle the recording and the reach.
+              A talk did not end when the session did. The sixteen talks of the first edition were
+              recorded and subtitled in English and are on the summit's YouTube channel, each with
+              the speaker's name and affiliation on it. The 2026 sessions were recorded for the
+              people who registered and were never published.
             </p>
-            <a href={site.contact} class="btn btn-primary invite-cta" target="_blank" rel="noopener">
-              Talk to the team on Telegram
+            <a href="/editions/2025" class="btn btn-primary invite-cta">
+              See the first edition
               <svg class="arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
           </div>
@@ -169,7 +206,9 @@ const institutions = [
                 </li>
               ))}
             </ul>
-            <p class="invite-card-foot">More than 500 participants, from {latest.countries.length} countries.</p>
+            <p class="invite-card-foot">
+              {audienceTotal} people gave their field when they registered, from {firstEdition?.countries.length} countries.
+            </p>
           </aside>
         </div>
       </section>
@@ -180,10 +219,14 @@ const institutions = [
   <section class="section">
     <div class="container">
       <div class="cta reveal">
-        <h2 class="cta-title">The recordings stay open.</h2>
-        <p class="cta-text">Every session from every edition was recorded and subtitled in English, with handouts. Nothing is taken down after the event. Ask for access, or follow the channel for the next edition.</p>
+        <h2 class="cta-title">Where the talks are</h2>
+        <p class="cta-text">
+          The sixteen talks of the first edition are public on the summit's YouTube channel,
+          subtitled in English. The 2026 sessions were recorded for the people who registered and
+          were never published. The channel is where the next edition gets announced.
+        </p>
         <div class="cta-actions">
-          <a href={site.contact} class="btn btn-primary" target="_blank" rel="noopener">Ask for recordings</a>
+          <a href={site.youtube} class="btn btn-primary" target="_blank" rel="noopener">Watch the 2025 talks</a>
           <a href={site.channel} class="btn btn-ghost" target="_blank" rel="noopener">Follow the summit</a>
         </div>
       </div>
@@ -196,24 +239,6 @@ const institutions = [
     position: relative;
     overflow: hidden;
     padding-block: clamp(3.5rem, 9vw, 7rem) clamp(2.5rem, 6vw, 4.5rem);
-  }
-  .hero-glow {
-    position: absolute;
-    inset: auto -10% 30% 40%;
-    height: 520px;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--pine) 26%, transparent), transparent 70%);
-    filter: blur(16px);
-    pointer-events: none;
-    z-index: -1;
-  }
-  .hero-glow-2 {
-    position: absolute;
-    inset: 6% 52% auto -8%;
-    height: 340px;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--amber) 14%, transparent), transparent 70%);
-    filter: blur(26px);
-    pointer-events: none;
-    z-index: -1;
   }
   .hero-line {
     position: absolute;
@@ -240,19 +265,37 @@ const institutions = [
     stroke-width: 1;
     opacity: 0.38;
   }
+  .hero-grid {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr);
+    }
+  }
+  .hero-copy {
+    min-width: 0;
+  }
+  .hero-plates {
+    display: grid;
+    gap: 1.6rem;
+    min-width: 0;
+  }
   .hero-title {
-    margin-top: 1.3rem;
-    font-size: clamp(2.4rem, 6.6vw, 4.6rem);
-    max-width: 19ch;
+    margin-top: 1.1rem;
+    font-size: clamp(2.2rem, 5.4vw, 3.9rem);
+    max-width: 16ch;
   }
   .hero-title em {
     font-style: italic;
     color: var(--pine);
   }
   .hero-lede {
-    margin-top: 1.5rem;
-    max-width: 54ch;
-    font-size: clamp(1.1rem, 2.3vw, 1.35rem);
+    margin-top: 1.4rem;
+    max-width: 48ch;
+    font-size: clamp(1.03rem, 1.5vw, 1.18rem);
   }
   .notice {
     display: flex;
@@ -298,8 +341,7 @@ const institutions = [
   .cred-label {
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--ink-faint);
   }
   .cred-list {
@@ -329,8 +371,7 @@ const institutions = [
   .ticker dt {
     font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--ink-faint);
   }
   .ticker dd {
@@ -347,6 +388,18 @@ const institutions = [
   .numbers,
   .tl-wrap {
     margin-top: 2.5rem;
+  }
+  .ed-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .ed-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+      gap: 3.5rem;
+    }
   }
   .head-row {
     display: flex;
@@ -409,8 +462,7 @@ const institutions = [
     font-family: var(--font-sans);
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--pine);
   }
   .invite-card-sub {

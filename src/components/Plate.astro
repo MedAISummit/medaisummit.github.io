@@ -1,0 +1,83 @@
+---
+// A photograph set the way a plate sits in a printed journal: the picture, a hairline, then a
+// caption that says where and when it was taken. The caption is the point. A picture with no
+// caption is decoration, and an archive does not decorate.
+//
+// The pictures come from the summit's own channel and carry its purple wash. They are eased back
+// when they are built into public/photos so they read as photographs next to paper and pine.
+interface Props {
+  src: string
+  alt: string
+  caption: string
+  // The year, set in the display face at the start of the caption.
+  year?: string | number
+  // 'wide' for a landscape plate, 'tall' for an upright one, 'square' for a grid tile.
+  shape?: 'wide' | 'tall' | 'square'
+  // The first picture on a page is fetched straight away; the rest wait until they are near.
+  priority?: boolean
+}
+const { src, alt, caption, year, shape = 'wide', priority = false } = Astro.props
+---
+
+<figure class:list={['plate', `is-${shape}`]}>
+  <div class="plate-frame">
+    <img
+      src={src}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+  </div>
+  <figcaption class="plate-caption">
+    {year && <span class="plate-year">{year}</span>}
+    <span>{caption}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .plate {
+    margin: 0;
+    min-width: 0;
+  }
+  .plate-frame {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    /* The pictures are 800px wide at source, so they are never stretched past that. A box with a
+       fixed ratio also means the page never jumps while one loads. */
+    aspect-ratio: 16 / 9;
+  }
+  .is-tall .plate-frame {
+    aspect-ratio: 4 / 5;
+  }
+  .is-square .plate-frame {
+    aspect-ratio: 1 / 1;
+  }
+  .plate img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .plate-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin-top: 0.7rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--ink-faint);
+  }
+  .plate-year {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 560;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

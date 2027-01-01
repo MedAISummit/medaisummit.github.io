@@ -6,7 +6,9 @@ import DisciplineBars from '../../components/DisciplineBars.astro'
 import SectionHeading from '../../components/SectionHeading.astro'
 import Schedule from '../../components/Schedule.astro'
 import Committee from '../../components/Committee.astro'
+import Plate from '../../components/Plate.astro'
 import { editions, talkSlug, hasTalkPage } from '../../data/editions'
+import { editionPhotos } from '../../data/photos'
 import { site } from '../../data/site'
 
 export function getStaticPaths() {
@@ -15,6 +17,13 @@ export function getStaticPaths() {
 
 const { edition } = Astro.props
 const pad = (n: number) => String(n).padStart(2, '0')
+
+// The pictures of this edition, from the summit's own channel. The first stands beside the
+// summary and the rest make a plate section further down. An edition with no pictures simply
+// shows none: no placeholder, no stock photograph.
+const photos = editionPhotos[edition.slug] ?? []
+const leadPhoto = photos.find((p) => p.shape === 'tall') ?? photos[0]
+const galleryPhotos = photos.filter((p) => p !== leadPhoto)
 
 const canonical = new URL(`/editions/${edition.slug}`, site.url).href
 const attendanceMode =
@@ -73,9 +82,43 @@ const editionLd: Record<string, unknown> = {
       <div class="reveal">
         <Stats stats={edition.stats} />
       </div>
-      <p class="summary reveal">{edition.summary}</p>
+      <div class="ed-summary reveal">
+        <p class="summary">{edition.summary}</p>
+        {
+          leadPhoto && (
+            <Plate
+              src={leadPhoto.src}
+              alt={leadPhoto.alt}
+              caption={leadPhoto.caption}
+              year={leadPhoto.year}
+              shape={leadPhoto.shape ?? 'wide'}
+            />
+          )
+        }
+      </div>
     </div>
   </section>
+
+  {
+    galleryPhotos.length > 0 && (
+      <section class="section pt-0" id="pictures">
+        <div class="container">
+          <div class="reveal">
+            <SectionHeading
+              eyebrow="Pictures"
+              title={edition.format === 'Hybrid' ? 'The room, and the room it was run from' : 'The room it was run from'}
+              lede="Photographs the summit posted to its own channel while this edition was running. They are the only pictures of it anywhere."
+            />
+          </div>
+          <div class="plate-grid reveal">
+            {galleryPhotos.map((p) => (
+              <Plate src={p.src} alt={p.alt} caption={p.caption} year={p.year} shape={p.shape ?? 'wide'} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   <section class="section band">
     <div class="container">
@@ -230,8 +273,9 @@ const editionLd: Record<string, unknown> = {
     padding-top: 0;
   }
   .summary {
-    margin-top: 2rem;
-    max-width: 68ch;
+    /* The grid sets the space above this block now, so the paragraph no longer adds its own and
+       push itself out of line with the picture beside it. */
+    max-width: 62ch;
     font-size: 1.1rem;
     color: var(--ink-soft);
     line-height: 1.7;
@@ -253,6 +297,23 @@ const editionLd: Record<string, unknown> = {
   }
   .who-body {
     margin-top: 1.8rem;
+  }
+  .ed-summary {
+    display: grid;
+    gap: clamp(1.6rem, 4vw, 2.6rem);
+    margin-top: 2.4rem;
+    align-items: start;
+  }
+  @media (min-width: 880px) {
+    .ed-summary {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+    }
+  }
+  .plate-grid {
+    display: grid;
+    gap: 1.6rem 1.4rem;
+    margin-top: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   }
   .countries {
     list-style: none;

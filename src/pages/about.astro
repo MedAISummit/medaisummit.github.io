@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro'
 import SectionHeading from '../components/SectionHeading.astro'
+import Plate from '../components/Plate.astro'
+import { aboutPhotos } from '../data/photos'
 import { site } from '../data/site'
 import { archiveQuestions } from '../data/faq-2026'
 import { objectives2026Fa } from '../data/objectives-2026'
@@ -147,20 +149,36 @@ import { objectives2026Fa } from '../data/objectives-2026'
     </div>
   </section>
 
+  <section class="section pt-0" id="pictures">
+    <div class="container">
+      <div class="reveal">
+        <SectionHeading
+          eyebrow="Pictures"
+          title="The desk both editions were run from"
+          lede="Two photographs the summit posted to its own channel while it was working. They are not of the audience or the stage, which is most of what it posted, but of the few people running it."
+        />
+      </div>
+      <div class="plates reveal">
+        {aboutPhotos.map((p) => <Plate {...p} />)}
+      </div>
+    </div>
+  </section>
+
   <section class="section pt-0">
     <div class="container">
       <div class="invite-note reveal">
         <div class="invite-note-copy">
-          <p class="eyebrow">Invited to speak?</p>
-          <h2 class="invite-note-title">Present once, and it keeps reaching clinicians.</h2>
+          <p class="eyebrow">About this archive</p>
+          <h2 class="invite-note-title">What is here, and what is not</h2>
           <p class="invite-note-text">
-            Every talk is recorded, subtitled in English and kept on this archive, in front of an
-            audience that is mostly clinicians. If you have been invited, or want to be, the team is
-            one message away.
+            Both editions' programmes and speakers are on this site, with the 2026 committees and
+            all 490 certificates that edition issued. The first edition's talks are public video.
+            The 2026 recordings are not: they went to the people who registered for them. Nothing
+            from the registration and payment records is published here, or anywhere else.
           </p>
         </div>
-        <a href={site.contact} class="btn btn-primary" target="_blank" rel="noopener">
-          Message the team
+        <a href="/verify" class="btn btn-primary">
+          Check a certificate
           <svg class="arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
       </div>
@@ -171,6 +189,13 @@ import { objectives2026Fa } from '../data/objectives-2026'
 <style>
   .head {
     padding-block: clamp(3rem, 7vw, 5rem) 1rem;
+  }
+  .plates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+    align-items: start;
   }
   .pt-0 {
     padding-top: clamp(1.5rem, 4vw, 2.5rem);
@@ -202,8 +227,7 @@ import { objectives2026Fa } from '../data/objectives-2026'
     font-family: var(--font-sans);
     font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--ink-faint);
   }
   /* Quoted material, so it is set apart from the archive's own prose rather than blending in. */
@@ -289,8 +313,7 @@ import { objectives2026Fa } from '../data/objectives-2026'
     font-family: var(--font-sans);
     font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--ink-faint);
   }
   .links {
@@ -345,6 +368,13 @@ import { objectives2026Fa } from '../data/objectives-2026'
     .layout {
       grid-template-columns: 1.7fr 1fr;
       gap: 4rem;
+      align-items: start;
+    }
+    /* The prose beside it runs several screens long, so left in the flow this panel would sit
+       at the top of an otherwise empty column for most of the page. It travels instead. */
+    .panel {
+      position: sticky;
+      top: 5.5rem;
     }
     .invite-note {
       flex-direction: row;
