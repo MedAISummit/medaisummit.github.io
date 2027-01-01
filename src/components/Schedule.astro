@@ -50,7 +50,7 @@ const dayLabel = (iso: string): string => {
             </p>
           )
         }
-        <ol class="sched-list">
+        <ol class="sched-list" role="list">
           {day.sessions.map((s) => (
             <li class:list={['sched-row', s.kind === 'break' && 'is-break']}>
               <div class="sched-time">

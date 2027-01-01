@@ -7,7 +7,7 @@ const { disciplines } = Astro.props
 const max = Math.max(1, ...disciplines.map((d) => d.count))
 ---
 
-<ul class="bars">
+<ul class="bars" role="list">
   {
     disciplines.map((d) => (
       <li class="bar">

@@ -58,7 +58,7 @@ const institutions = [
 
       <div class="cred">
         <span class="cred-label">Past speakers came from</span>
-        <ul class="cred-list">
+        <ul class="cred-list" role="list">
           {institutions.map((i) => <li>{i}</li>)}
         </ul>
       </div>
@@ -161,7 +161,7 @@ const institutions = [
           <aside class="reveal invite-card">
             <p class="invite-card-label">Who was in the room</p>
             <p class="invite-card-sub">First edition, by field</p>
-            <ul class="aud">
+            <ul class="aud" role="list">
               {audience.map((d) => (
                 <li>
                   <span class="aud-name">{d.name}</span>

@@ -61,7 +61,7 @@ for (const n of sortedNews) {
         <input id="q" type="search" name="q" placeholder="Try radiology, Mayo Clinic, or ethics" autocomplete="off" autocapitalize="off" spellcheck="false" />
       </form>
       <p class="count" id="count" aria-live="polite"></p>
-      <ul class="results" id="results"></ul>
+      <ul class="results" id="results" role="list"></ul>
       <p class="empty" id="empty" hidden>No matches. Try a broader term.</p>
 
       <script type="application/json" id="search-index" is:inline set:html={JSON.stringify(index)}></script>

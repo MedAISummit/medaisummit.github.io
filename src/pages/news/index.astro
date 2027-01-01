@@ -52,7 +52,7 @@ const fmt = (d: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month
         <h2 id="media-heading" class="block-title">In the media</h2>
         {
           mediaMentions.length > 0 ? (
-            <ul class="media reveal">
+            <ul class="media reveal" role="list">
               {mediaMentions.map((m) => (
                 <li class="media-row">
                   <a href={m.url} target="_blank" rel="noopener">

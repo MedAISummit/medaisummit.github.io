@@ -93,7 +93,7 @@ import { objectives2026Fa } from '../data/objectives-2026'
           one site in the other site's language and was never translated. They are printed here as
           they are, rather than put through a translation the summit never made.
         </p>
-        <ul class="objectives" lang="fa" dir="rtl">
+        <ul class="objectives" lang="fa" dir="rtl" role="list">
           {objectives2026Fa.map((o) => <li>{o}</li>)}
         </ul>
 
@@ -130,7 +130,7 @@ import { objectives2026Fa } from '../data/objectives-2026'
 
       <aside class="panel reveal">
         <h2>Reach the summit</h2>
-        <ul class="links">
+        <ul class="links" role="list">
           {
             site.socials.map((s) => (
               <li>

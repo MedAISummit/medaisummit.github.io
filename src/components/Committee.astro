@@ -20,7 +20,7 @@ const { committees } = Astro.props
           {group.title}
           <span class="team-count">{group.members.length}</span>
         </h3>
-        <ul class="team-list">
+        <ul class="team-list" role="list">
           {group.members.map((m) => (
             <li class="team-member">
               <span class="team-name">
