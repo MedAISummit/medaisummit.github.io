@@ -9,7 +9,14 @@ interface Props {
 const { copy, locale } = Astro.props
 // The result strings are handed to the browser as data rather than imported into the client
 // bundle, so one script serves both languages and the page keeps a single source for its wording.
-const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.credential, event: copy.event, locale }
+const clientCopy = {
+  result: copy.result,
+  fields: copy.fields,
+  credential: copy.credential,
+  event: copy.event,
+  checking: copy.checking,
+  locale,
+}
 ---
 
 <section class="section">
@@ -77,7 +84,8 @@ const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.
   if (panel && idInput && nameInput && button && box) {
     const copy = JSON.parse(panel.dataset.verifyCopy || '{}')
     const isFa = copy.locale === 'fa'
-    const busyLabel = button.dataset.busy || button.textContent || ''
+    const idleLabel = button.textContent || ''
+    const busyLabel = copy.checking || idleLabel
 
     // A scanned QR code carries the id in the query string. The name is never read from or written
     // to the URL, so a result cannot be shared by link, which is the intended trade.
@@ -182,7 +190,8 @@ const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.
       }
       const name = normalizeRecipientName(nameInput.value)
       if (!name) {
-        show('bad', copy.result.unconfirmedTitle, copy.result.unconfirmedBody)
+        show('bad', copy.result.needNameTitle, copy.result.needNameBody)
+        nameInput.focus()
         return
       }
       if (!globalThis.crypto?.subtle) {
@@ -192,14 +201,32 @@ const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.
 
       button.disabled = true
       button.textContent = busyLabel
+      // Hide the previous answer before the derivation, which takes a noticeable moment: a panel
+      // still reading "genuine" for an earlier certificate must not sit under the new enquiry.
+      box.hidden = true
+      box.textContent = ''
+      box.className = 'result'
       try {
         const { lookup, key } = await deriveRecordAccess(id, name)
-        const res = await fetch(`/v/${lookup}.json`, { cache: 'no-store' })
+        let res: Response
+        try {
+          res = await fetch(`/v/${lookup}.json`, { cache: 'no-store' })
+        } catch {
+          // The connection dropped. Nothing has been learned about the certificate, and saying
+          // so is the only honest answer: the outer catch would have blamed the browser.
+          show('bad', copy.result.offlineTitle, copy.result.offlineBody)
+          return
+        }
         // A missing record and a name that does not match are the same answer here, on purpose:
         // the page cannot tell them apart, and it must not imply a forgery when somebody has
         // simply spelled a name differently from the paper.
-        if (!res.ok) {
+        if (res.status === 404) {
           show('bad', copy.result.unconfirmedTitle, copy.result.unconfirmedBody)
+          return
+        }
+        if (!res.ok) {
+          // Any other status is the host failing, not a verdict on the certificate.
+          show('bad', copy.result.offlineTitle, copy.result.offlineBody)
           return
         }
         const record = await openRecord(key, await res.json())
@@ -216,11 +243,10 @@ const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.
         show('bad', copy.result.brokenTitle, copy.result.brokenBody)
       } finally {
         button.disabled = false
-        button.textContent = busyLabel
+        button.textContent = idleLabel
       }
     }
 
-    button.dataset.busy = button.textContent || ''
     button.addEventListener('click', verify)
     for (const input of [idInput, nameInput]) {
       input.addEventListener('keydown', (event) => {
