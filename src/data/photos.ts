@@ -1,5 +1,5 @@
-// Photographs of the two editions, from the summit's own Telegram channel, which is the only
-// place any picture of either edition was ever published. The captions say what the channel said
+// Photographs of the two editions, from the summit's own Telegram channel, which is where it
+// published them as each edition ran. The captions say what the channel said
 // about each one and nothing further: nobody is named, no room is named that the channel did not
 // name, and no picture is captioned with a claim the post it came from does not make.
 //

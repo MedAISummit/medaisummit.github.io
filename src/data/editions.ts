@@ -112,7 +112,7 @@ export const editions: Edition[] = [
     // invented breakdown would look exactly like a real one, which is the reason this is empty.
     disciplines: [],
     recordingsNote:
-      'The talks were recorded and shared privately with the people who registered for them. They are not published here, and that access is now closed.',
+      'The talks were recorded and shared privately with the people who bought access to them. They are not published here, and that access is now closed.',
     speakers: [
       { name: 'Ahmad Taherkhani', nameFa: 'احمد طاهرخانی', slug: 'ahmad-taherkhani', image: '/speakers/ahmad-taherkhani.webp', affiliation: 'Homeca', role: 'CEO', talkFa: 'پنل گفت‌و‌گو - چرا سلامت دیجیتال هنوز اون‌قدر که باید رشد نکرده؟', profile: 'https://www.homeca.ir/' },
       { name: 'Hamed Azizi', nameFa: 'حامد عزیزی', slug: 'hamed-azizi', image: '/speakers/hamed-azizi.webp', affiliation: 'Asanism', role: 'CEO', talkFa: 'پنل گفت‌و‌گو - روی تاریک و واقعی کارآفرینی', profile: 'https://www.asanism.com/' },
@@ -165,10 +165,10 @@ export const editions: Edition[] = [
     status: 'past',
     tagline: 'The first international online summit on artificial intelligence in medicine.',
     summary:
-      'The first MedAI Summit ran online on 30 and 31 October 2025. More than 500 participants from Iran, Colombia, India and Tajikistan joined 16 talks and workshops over two days, with speakers from Mayo Clinic, the World Health Organization, the Icahn School of Medicine at Mount Sinai and four Iranian medical universities. Every session was recorded, subtitled in English and shared with handouts, and it all stays available for anyone who joins later.',
+      'The first MedAI Summit ran online on 30 and 31 October 2025. More than 500 participants from Iran, Colombia, India and Tajikistan joined 16 talks and workshops over two days, with speakers from Mayo Clinic, the World Health Organization, the Icahn School of Medicine at Mount Sinai and four Iranian medical universities. All sixteen were recorded and subtitled in English, and all sixteen are public on the summit\'s YouTube channel.',
     contentUrl: 'https://t.me/medaisummit_admin',
     recordingsNote:
-      'Every session was recorded and subtitled in English. Slides and handouts are available on request.',
+      'Every session was recorded and subtitled in English, and every one of them is public on the summit\'s YouTube channel.',
     recordingsUrl: 'https://www.youtube.com/@medaisummit',
     stats: [
       { value: '500+', label: 'Participants' },

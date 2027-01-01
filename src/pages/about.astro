@@ -3,6 +3,11 @@ import Base from '../layouts/Base.astro'
 import SectionHeading from '../components/SectionHeading.astro'
 import Plate from '../components/Plate.astro'
 import { aboutPhotos } from '../data/photos'
+// A plate's frame has a fixed aspect ratio, so two differently shaped pictures side by side come
+// out at different heights and leave a hole under the shorter one. Giving each column a share in
+// proportion to its own ratio makes every frame in the row the same height, whatever the shapes.
+const FRAME_RATIO = { wide: 16 / 9, tall: 4 / 5, square: 1 }
+const plateCols = aboutPhotos.map((p) => `${FRAME_RATIO[p.shape ?? 'wide'].toFixed(3)}fr`).join(' ')
 import { site } from '../data/site'
 import { archiveQuestions } from '../data/faq-2026'
 import { objectives2026Fa } from '../data/objectives-2026'
@@ -155,10 +160,10 @@ import { objectives2026Fa } from '../data/objectives-2026'
         <SectionHeading
           eyebrow="Pictures"
           title="The desk both editions were run from"
-          lede="Two photographs the summit posted to its own channel while it was working. They are not of the audience or the stage, which is most of what it posted, but of the few people running it."
+          lede="Two photographs the summit posted to its own channel while it was working. Both are of the few people running it rather than of the people watching."
         />
       </div>
-      <div class="plates reveal">
+      <div class="plates reveal" style={`--plate-cols: ${plateCols}`}>
         {aboutPhotos.map((p) => <Plate {...p} />)}
       </div>
     </div>
@@ -173,8 +178,8 @@ import { objectives2026Fa } from '../data/objectives-2026'
           <p class="invite-note-text">
             Both editions' programmes and speakers are on this site, with the 2026 committees and
             all 490 certificates that edition issued. The first edition's talks are public video.
-            The 2026 recordings are not: they went to the people who registered for them. Nothing
-            from the registration and payment records is published here, or anywhere else.
+            The 2026 recordings are not: they went to the people who bought access to them.
+            Nothing from the registration or payment records is published on this site.
           </p>
         </div>
         <a href="/verify" class="btn btn-primary">
@@ -192,10 +197,15 @@ import { objectives2026Fa } from '../data/objectives-2026'
   }
   .plates {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: 1fr;
     gap: 1.5rem;
     margin-top: 2rem;
     align-items: start;
+  }
+  @media (min-width: 760px) {
+    .plates {
+      grid-template-columns: var(--plate-cols);
+    }
   }
   .pt-0 {
     padding-top: clamp(1.5rem, 4vw, 2.5rem);

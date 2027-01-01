@@ -38,17 +38,17 @@ export const news: NewsItem[] = [
     body: [
       'The first MedAI Summit ran online on 30 and 31 October 2025. More than 500 people from Iran, Colombia, India and Tajikistan joined 16 talks and workshops over the two days, close to 9,000 person-hours of attention.',
       'Speakers came from Mayo Clinic, the World Health Organization, the Icahn School of Medicine at Mount Sinai, Tehran University of Medical Sciences and other institutions. The program ran from uncertainty in radiology AI and agentic AI, to early detection of cardiovascular disease, AI in dentistry, a multicenter pancreatic cancer data pipeline, and the ethics and safety of medical data.',
-      'Every session was recorded, subtitled in English and shared with handouts, and it all stays available. If you missed a talk, or want to send a colleague a specific one, the recordings are open. Message the team to get access.',
+      'Every session was recorded and subtitled in English. All sixteen are now public on the summit\'s YouTube channel, so a talk can be watched, or sent to a colleague, without asking anyone.',
     ],
   },
   {
     slug: 'recordings-available',
-    title: 'Every session from the first edition is available',
+    title: 'Every talk from the first edition is public',
     date: '2025-11-10',
     category: 'Announcement',
     excerpt:
-      'All 16 talks and workshops are recorded, subtitled in English and kept with their handouts. Here is how to get access.',
-    href: site.contact,
+      "All 16 talks and workshops are recorded, subtitled in English, and open on the summit's YouTube channel.",
+    href: site.youtube,
   },
   {
     slug: 'radiology-uncertainty-agentic',
