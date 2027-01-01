@@ -161,26 +161,37 @@ describe('the 2026 team', () => {
     for (const m of members) expect(m.name.trim()).not.toBe('')
   })
 
-  it('falls back to the Persian name for exactly the two who have no English one', () => {
-    // Four members had no English locale row. Transliterating a person's name from Persian is
-    // how you credit the wrong person, so each needed evidence. Two were confirmed by the owner
-    // on 1 January 2027, each backed by a contributor certificate naming them in a role matching
-    // their CMS committee and by their own personal link. The remaining two rest on a photograph
-    // filename alone and stay in Persian. The count is pinned, not the absence, so a name
-    // quietly reverting to Persian letters fails here.
+  it('gives every member a name in Latin letters', () => {
+    // Four members had no English locale row. Two were confirmed by the owner on 1 January 2027,
+    // each backed by a contributor certificate naming them in a role matching their CMS committee
+    // and by their own personal link. The owner then asked for the other two to be rendered from
+    // the Persian; the spelling of each comes from the file the Tehran site stored that person's
+    // portrait under, which is the only other place either name was written in Latin letters.
     const persianOnly = committee2026
       .flatMap((c) => c.members)
       .filter((m) => !/[A-Za-z]/.test(m.name))
-    expect(persianOnly).toHaveLength(2)
+    expect(persianOnly).toHaveLength(0)
   })
 
-  it('keeps the Persian name beside each confirmed English one', () => {
-    // A confirmed spelling replaces the heading, it does not erase what the database recorded.
+  it('keeps the Persian name beside each English one written here', () => {
+    // A spelling supplied here replaces the heading, it does not erase what the database
+    // recorded, so the Persian stays on the row and a later regeneration cannot drop it.
     const byName = new Map(committee2026.flatMap((c) => c.members).map((m) => [m.name, m]))
-    for (const name of ['Elham Dehghani', 'Mohammad Hossein Kazemi']) {
+    for (const name of [
+      'Elham Dehghani',
+      'Mohammad Hossein Kazemi',
+      'Leeza',
+      'Mohammad Hossein Taha',
+    ]) {
       expect(byName.get(name), name).toBeDefined()
       expect(byName.get(name)!.nameFa, name).toMatch(/[\u0600-\u06FF]/)
     }
+  })
+
+  it('claims no surname the roster itself never held', () => {
+    // The portrait filename that gave the spelling 'Leeza' also carried a surname, Reyaz, which
+    // the committees page never published. The archive shows the given name the page showed.
+    expect(JSON.stringify(committee2026)).not.toMatch(/Reyaz/i)
   })
 
   it('carries no contact address, which the public page never showed', () => {

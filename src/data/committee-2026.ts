@@ -253,10 +253,12 @@ export const committee2026: readonly Committee[] = [
         link: 'https://thisiskazzi.github.io/',
       },
       {
-        name: 'لیزا',
+        name: 'Leeza',
+        nameFa: 'لیزا',
       },
       {
-        name: 'محمد حسین طاها',
+        name: 'Mohammad Hossein Taha',
+        nameFa: 'محمد حسین طاها',
       },
     ],
   },
