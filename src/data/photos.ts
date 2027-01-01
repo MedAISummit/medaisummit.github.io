@@ -1,5 +1,5 @@
 // Photographs of the two editions, from the summit's own Telegram channel, which is where it
-// published them as each edition ran. The captions say what the channel said
+// published them, as each edition ran and as it finished. The captions say what the channel said
 // about each one and nothing further: nobody is named, no room is named that the channel did not
 // name, and no picture is captioned with a claim the post it came from does not make.
 //
@@ -14,6 +14,14 @@ export type Photo = {
   readonly caption: string
   readonly year: number
   readonly shape?: 'wide' | 'tall' | 'square'
+  // The picture's own width over its own height, for a frame that must not crop it. A plate
+  // fills its frame, so a picture wider than the frame loses its sides, which is fine for a room
+  // and not fine for a photograph of a team: two of these cut somebody off at the edge.
+  readonly ratio?: number
+  // The picture that opens this edition's page, beside its summary. Kept separate from shape,
+  // because which picture leads and what shape its frame is are two different questions: the
+  // 2026 lead is a landscape room, and asking for it by shape cropped a third of it away.
+  readonly lead?: boolean
 }
 
 // The Tehran afternoon of 30 October 2026, at Iran Mall. The channel posted it as it ran and
@@ -29,8 +37,9 @@ export const inPerson2026: readonly Photo[] = [
     src: '/photos/in-person-opening.webp',
     alt: 'A room of seated people facing a presenter standing beside a projection screen, seen through a glass wall',
     caption: 'The afternoon opening, a few minutes after the online sessions had finished',
+    ratio: 800 / 643,
+    lead: true,
     year: 2026,
-    shape: 'tall',
   },
   {
     src: '/photos/in-person-group.webp',
@@ -74,6 +83,7 @@ export const online2026: readonly Photo[] = [
   },
   {
     src: '/photos/team-2026.webp',
+    ratio: 800 / 378,
     alt: 'About fifteen people standing behind a long desk covered in laptops and cables, looking at the camera',
     caption: 'The team at the end of the first day, photographed where they had worked it',
     year: 2026,
@@ -86,6 +96,7 @@ export const edition2025Photos: readonly Photo[] = [
     src: '/photos/host-2025.webp',
     alt: 'A person in headphones at a microphone, mid sentence, in an office',
     caption: 'Hosting a session of the first edition',
+    lead: true,
     year: 2025,
     shape: 'tall',
   },
@@ -97,6 +108,7 @@ export const edition2025Photos: readonly Photo[] = [
   },
   {
     src: '/photos/crew-2025.webp',
+    ratio: 800 / 349,
     alt: 'People at desks in an open plan office during the first edition, one smiling at the camera',
     caption: 'The room the first edition was broadcast from',
     year: 2025,
@@ -115,7 +127,7 @@ export const aboutPhotos: readonly Photo[] = [
   {
     src: '/photos/desk-2025.webp',
     alt: 'Two of the crew side by side at their laptops, both looking down at their screens',
-    caption: "Two of the first edition's crew, at the desk it was run from",
+    caption: "Two of the first edition's crew at their laptops",
     year: 2025,
     shape: 'tall',
   },

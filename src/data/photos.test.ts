@@ -1,4 +1,4 @@
-import { readdirSync, existsSync } from 'node:fs'
+import { readdirSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { allPhotos, editionPhotos, aboutPhotos, type Photo } from './photos'
@@ -6,6 +6,17 @@ import { editions } from './editions'
 import { committee2026 } from './committee-2026'
 
 const PUBLIC_PHOTOS = join('public', 'photos')
+
+// A lossy WebP carries its size in the VP8 frame header: the three byte start code 9d 01 2a,
+// then width and height as little endian 14 bit values. Read here rather than through an image
+// library so the test stays a plain file read.
+function webpSize(path: string): { width: number; height: number } | null {
+  const b = readFileSync(path)
+  if (b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WEBP') return null
+  if (b.toString('ascii', 12, 16) !== 'VP8 ') return null
+  if (b[23] !== 0x9d || b[24] !== 0x01 || b[25] !== 0x2a) return null
+  return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff }
+}
 const filesOnDisk = () => readdirSync(PUBLIC_PHOTOS).filter((f) => f.endsWith('.webp'))
 
 describe('the photographs', () => {
@@ -52,6 +63,34 @@ describe('the photographs', () => {
     expect(named, `named in a caption: ${named.join(', ')}`).toEqual([])
   })
 
+  it('declare a ratio that is the file\'s own', () => {
+    // A declared ratio exists so the frame does not crop that picture. If it drifts from the
+    // file it stops doing that job and starts cropping again, silently.
+    for (const p of allPhotos.filter((x) => x.ratio)) {
+      const size = webpSize(join('public', p.src.slice(1)))
+      expect(size, p.src).not.toBeNull()
+      const real = size!.width / size!.height
+      expect(Math.abs(real - p.ratio!) / real, `${p.src} declares ${p.ratio}, file is ${real}`).toBeLessThan(0.01)
+    }
+  })
+
+  it('crop nobody out of a photograph of a group', () => {
+    // Two group photographs lost a person at the frame edge. Anything wider than the frame it
+    // sits in by more than a tenth has to carry its own ratio instead.
+    const FRAME = { wide: 16 / 9, tall: 4 / 5, square: 1 }
+    const cropped: string[] = []
+    for (const p of allPhotos) {
+      if (p.ratio) continue
+      const size = webpSize(join('public', p.src.slice(1)))
+      if (!size) continue
+      const frame = FRAME[p.shape ?? 'wide']
+      const real = size.width / size.height
+      const lost = real > frame ? 1 - frame / real : 1 - real / frame
+      if (lost > 0.2) cropped.push(`${p.src} loses ${Math.round(lost * 100)}%`)
+    }
+    expect(cropped, cropped.join('; ')).toEqual([])
+  })
+
   it('belong to an edition that happened', () => {
     const years = new Set(editions.map((e) => e.year))
     for (const p of allPhotos) expect(years.has(p.year), `${p.src} is dated ${p.year}`).toBe(true)
@@ -63,7 +102,9 @@ describe('the photographs', () => {
     // An edition page opens on a tall plate beside its summary, so each group needs one.
     for (const [slug, group] of Object.entries(editionPhotos)) {
       expect(group.length, slug).toBeGreaterThan(0)
-      expect(group.some((p: Photo) => p.shape === 'tall'), `${slug} has no upright picture`).toBe(true)
+      // Each edition page opens on one named picture beside its summary, rather than on
+      // whichever happens to be first in the list.
+      expect(group.filter((p: Photo) => p.lead), `${slug} leads with`).toHaveLength(1)
     }
   })
 

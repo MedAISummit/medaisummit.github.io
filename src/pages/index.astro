@@ -179,10 +179,9 @@ const institutions = [
             <h2 class="invite-title">Mostly clinicians, and not only clinicians</h2>
             <p class="invite-text">
               More than 500 people joined the first edition, from Iran, Colombia, India and
-              Tajikistan. Of the 447 who gave a field, four in five gave medicine or dentistry. The rest were
-              engineers, computer scientists, nurses, pharmacists and laboratory scientists, which
-              is why the talks were built to be followed without a background in the other half of
-              the subject.
+              Tajikistan. Of the 447 counted by field, four in five were in medicine or dentistry.
+              The rest were engineers, computer scientists, nurses, pharmacists and laboratory
+              scientists.
             </p>
             <p class="invite-text">
               A talk did not end when the session did. The sixteen talks of the first edition were
@@ -207,7 +206,7 @@ const institutions = [
               ))}
             </ul>
             <p class="invite-card-foot">
-              {audienceTotal} people gave their field when they registered, from {firstEdition?.countries.length} countries.
+              {audienceTotal} participants counted by field, from {firstEdition?.countries.length} countries.
             </p>
           </aside>
         </div>
@@ -252,6 +251,13 @@ const institutions = [
     pointer-events: none;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  /* The trace is masked away at both ends, so on a phone almost none of it is left, and what
+     does show runs straight through the labels under it. It needs the width to read at all. */
+  @media (max-width: 640px) {
+    .hero-line {
+      display: none;
+    }
   }
   .hl-wave {
     fill: none;

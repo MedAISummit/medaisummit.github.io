@@ -7,7 +7,9 @@ import { aboutPhotos } from '../data/photos'
 // out at different heights and leave a hole under the shorter one. Giving each column a share in
 // proportion to its own ratio makes every frame in the row the same height, whatever the shapes.
 const FRAME_RATIO = { wide: 16 / 9, tall: 4 / 5, square: 1 }
-const plateCols = aboutPhotos.map((p) => `${FRAME_RATIO[p.shape ?? 'wide'].toFixed(3)}fr`).join(' ')
+const plateCols = aboutPhotos
+  .map((p) => `${(p.ratio ?? FRAME_RATIO[p.shape ?? 'wide']).toFixed(3)}fr`)
+  .join(' ')
 import { site } from '../data/site'
 import { archiveQuestions } from '../data/faq-2026'
 import { objectives2026Fa } from '../data/objectives-2026'
@@ -159,8 +161,8 @@ import { objectives2026Fa } from '../data/objectives-2026'
       <div class="reveal">
         <SectionHeading
           eyebrow="Pictures"
-          title="The desk both editions were run from"
-          lede="Two photographs the summit posted to its own channel while it was working. Both are of the few people running it rather than of the people watching."
+          title="The people who ran it"
+          lede="Two photographs the summit posted of its own crew, one from each edition. Both are of the people running it rather than of the people watching."
         />
       </div>
       <div class="plates reveal" style={`--plate-cols: ${plateCols}`}>

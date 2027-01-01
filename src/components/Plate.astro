@@ -15,12 +15,13 @@ interface Props {
   shape?: 'wide' | 'tall' | 'square'
   // The first picture on a page is fetched straight away; the rest wait until they are near.
   priority?: boolean
+  ratio?: number
 }
-const { src, alt, caption, year, shape = 'wide', priority = false } = Astro.props
+const { src, alt, caption, year, shape = 'wide', priority = false, ratio } = Astro.props
 ---
 
 <figure class:list={['plate', `is-${shape}`]}>
-  <div class="plate-frame">
+  <div class="plate-frame" style={ratio ? `aspect-ratio: ${ratio}` : undefined}>
     <img
       src={src}
       alt={alt}

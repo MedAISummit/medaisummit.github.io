@@ -22,7 +22,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 // summary and the rest make a plate section further down. An edition with no pictures simply
 // shows none: no placeholder, no stock photograph.
 const photos = editionPhotos[edition.slug] ?? []
-const leadPhoto = photos.find((p) => p.shape === 'tall') ?? photos[0]
+const leadPhoto = photos.find((p) => p.lead) ?? photos[0]
 const galleryPhotos = photos.filter((p) => p !== leadPhoto)
 
 const canonical = new URL(`/editions/${edition.slug}`, site.url).href
@@ -107,7 +107,7 @@ const editionLd: Record<string, unknown> = {
             <SectionHeading
               eyebrow="Pictures"
               title={edition.format === 'Hybrid' ? 'The room, and the room it was run from' : 'The room it was run from'}
-              lede="Photographs the summit posted to its own channel while this edition was running. They are the only pictures of it this archive holds."
+              lede="Photographs the summit posted to its own channel, as this edition ran and as it finished. They are the only pictures of it this archive holds."
             />
           </div>
           <div class="plate-grid reveal">

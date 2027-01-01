@@ -166,7 +166,6 @@ export const editions: Edition[] = [
     tagline: 'The first international online summit on artificial intelligence in medicine.',
     summary:
       'The first MedAI Summit ran online on 30 and 31 October 2025. More than 500 participants from Iran, Colombia, India and Tajikistan joined 16 talks and workshops over two days, with speakers from Mayo Clinic, the World Health Organization, the Icahn School of Medicine at Mount Sinai and four Iranian medical universities. All sixteen were recorded and subtitled in English, and all sixteen are public on the summit\'s YouTube channel.',
-    contentUrl: 'https://t.me/medaisummit_admin',
     recordingsNote:
       'Every session was recorded and subtitled in English, and every one of them is public on the summit\'s YouTube channel.',
     recordingsUrl: 'https://www.youtube.com/@medaisummit',
