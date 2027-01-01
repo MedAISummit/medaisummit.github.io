@@ -7,5 +7,8 @@ import sitemap from '@astrojs/sitemap'
 export default defineConfig({
   site: 'https://medaisummit.github.io',
   trailingSlash: 'ignore',
+  // /fa is the folder the Persian certificate page lives in, and a reader who trims the address
+  // to it got a 404. There is only one Persian page, so the folder simply means that page.
+  redirects: { '/fa': '/fa/verify' },
   integrations: [sitemap()],
 })

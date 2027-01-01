@@ -9,9 +9,15 @@ import { verifyCopy } from '../lib/verify-copy'
 // books. It has to keep working for as long as the certificates exist, which is why it is a
 // static page with no server behind it.
 const copy = verifyCopy.en
+// The same page in the other language. Both pages name both, each including itself, which is
+// what a search engine needs in order to treat them as one page in two languages.
+const alternates = [
+  { lang: 'en', path: '/verify' },
+  { lang: 'fa', path: '/fa/verify' },
+] as const
 ---
 
-<Base title={copy.title} description={copy.subtitle}>
+<Base title={copy.title} description={copy.subtitle} alternates={alternates}>
   <section class="head">
     <div class="container">
       <div class="reveal">

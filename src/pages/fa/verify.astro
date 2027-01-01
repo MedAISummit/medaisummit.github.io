@@ -8,9 +8,15 @@ import { verifyCopy } from '../../lib/verify-copy'
 // the 490 certificates and its recipients are Persian speaking, so this is the page most holders
 // will land on when they scan the code printed on their certificate.
 const copy = verifyCopy.fa
+// The same page in the other language. Both pages name both, each including itself, which is
+// what a search engine needs in order to treat them as one page in two languages.
+const alternates = [
+  { lang: 'en', path: '/verify' },
+  { lang: 'fa', path: '/fa/verify' },
+] as const
 ---
 
-<Base title={copy.title} description={copy.subtitle} lang="fa" dir="rtl">
+<Base title={copy.title} description={copy.subtitle} lang="fa" dir="rtl" alternates={alternates}>
   <section class="head">
     <div class="container">
       <div class="reveal">

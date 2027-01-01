@@ -25,6 +25,10 @@ interface Props {
   // browser to lay it out right to left.
   lang?: string
   dir?: 'ltr' | 'rtl'
+  // The other languages this same page exists in. Only the certificate check has one, and
+  // without this there was nothing at all telling a search engine that the two pages are the
+  // same page: they read as duplicates competing with each other.
+  alternates?: readonly { readonly lang: string; readonly path: string }[]
 }
 
 const {
@@ -38,6 +42,7 @@ const {
   jsonld,
   lang = 'en',
   dir = 'ltr',
+  alternates,
 } = Astro.props
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`
 const canonical = new URL(Astro.url.pathname, site.url).href
@@ -48,9 +53,28 @@ const ogImage = new URL(image, site.url).href
 const ogLocale = lang === 'fa' ? 'fa_IR' : 'en_US'
 
 // Site-wide structured data, on every page, plus any page-specific graph.
+const orgId = `${site.url}/#organization`
+const siteId = `${site.url}/#website`
 const baseLd: Record<string, unknown>[] = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, sameAs: site.socials.map((s) => s.url) },
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': orgId,
+    name: site.name,
+    url: site.url,
+    email: site.email,
+    logo: { '@type': 'ImageObject', url: new URL('/icon-512.png', site.url).href, width: 512, height: 512 },
+    sameAs: site.socials.map((social) => social.url),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': siteId,
+    name: site.name,
+    url: site.url,
+    inLanguage: 'en',
+    publisher: { '@id': orgId },
+  },
 ]
 const pageLd = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : []
 const allLd = [...baseLd, ...pageLd]
@@ -64,8 +88,20 @@ const allLd = [...baseLd, ...pageLd]
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {
+      /* An SVG first for a crisp mark, a PNG behind it for anything that will not take one, and
+         a flat square for iOS, which draws its own mask over a touch icon. */
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta name="theme-color" content="#0f6b5e" />
+    {
+      alternates?.map((alt) => (
+        <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, site.url).href} />
+      ))
+    }
+    {alternates && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].path, site.url).href} />}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />

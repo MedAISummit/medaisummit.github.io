@@ -64,6 +64,17 @@ const editionLd: Record<string, unknown> = {
     ...(s.affiliation ? { affiliation: { '@type': 'Organization', name: s.affiliation } } : {}),
   })),
 }
+
+// The talk pages say where they sit in the site and their own edition page did not, so a result
+// for an edition showed a bare URL where its talks show a trail.
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Editions', item: new URL('/editions', site.url).href },
+    { '@type': 'ListItem', position: 2, name: `${edition.title}, ${edition.year}`, item: canonical },
+  ],
+}
 ---
 
 <Base
@@ -71,7 +82,7 @@ const editionLd: Record<string, unknown> = {
   description={edition.tagline}
   image={`/og/og-${edition.slug}.jpg`}
   imageAlt={`${edition.title} of the MedAI Summit, ${edition.year}`}
-  jsonld={editionLd}
+  jsonld={[editionLd, breadcrumbLd]}
 >
   <section class="ed-hero">
     <div class="container">

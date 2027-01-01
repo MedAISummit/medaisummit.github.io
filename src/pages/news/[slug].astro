@@ -22,6 +22,38 @@ const photo = item.image ? allPhotos.find((p) => p.src === item.image) : undefin
 // Which edition this story is about, so the page can send a reader to the full
 // record of it rather than offering every article the same 2025 recordings.
 const edition = item.date < '2026-01-01' ? '2025' : '2026'
+
+const canonical = new URL(`/news/${item.slug}`, site.url).href
+const orgId = `${site.url}/#organization`
+// These pages carried no structured data at all, so a search engine had nothing to go on but
+// the prose: no author, no date, no picture, and no place in the site. Two of the seven stories
+// were written for this archive afterwards and the rest are the summit's own announcements
+// under their original dates, which is why the date comes from the item rather than the build.
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: item.title,
+  description: item.excerpt,
+  datePublished: item.date,
+  inLanguage: 'en',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  url: canonical,
+  author: { '@id': orgId },
+  publisher: { '@id': orgId },
+  ...(photo
+    ? { image: { '@type': 'ImageObject', url: new URL(photo.src, site.url).href, caption: photo.alt } }
+    : { image: new URL('/og/og-news.jpg', site.url).href }),
+  about: { '@type': 'Event', name: `MedAI Summit, ${edition}`, url: new URL(`/editions/${edition}`, site.url).href },
+}
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'News', item: new URL('/news', site.url).href },
+    { '@type': 'ListItem', position: 2, name: item.title, item: canonical },
+  ],
+}
 ---
 
 <Base
@@ -31,6 +63,7 @@ const edition = item.date < '2026-01-01' ? '2025' : '2026'
   imageAlt="The desk the summit's online days were run from"
   ogType="article"
   publishedTime={item.date}
+  jsonld={[articleLd, breadcrumbLd]}
 >
   <article class="post">
     <div class="container narrow">
