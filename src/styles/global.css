@@ -152,15 +152,18 @@ h3,
   padding-block: clamp(3.5rem, 8vw, 7rem);
 }
 
+/* The running head above a section, the way a journal prints one. It was set in wide tracked
+   capitals, which is the single most common tell of a generated page, and at 0.74rem it was also
+   the hardest line on the site to read. Sentence case, a little larger, no tracking. The amber
+   rule before it is what marks it as a running head, not the shouting. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   font-family: var(--font-sans);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--pine);
 }
 
@@ -284,28 +287,27 @@ h3,
 }
 
 /* Reveal on scroll (progressive; content is visible without JS) */
+/* Sections rise a little as they are reached. The resting state is VISIBLE: only a page whose
+   script is actually running hides a section, and only until it has been scrolled to. Written the
+   other way round, with opacity 0 as the default, everything below the first screen was blank to
+   anything that does not scroll, which is a screenshot, a print, a reader mode and a crawler that
+   renders but never scrolls. The page has to read at rest. */
 .reveal {
-  opacity: 0;
-  transform: translateY(16px);
   transition:
-    opacity 0.7s ease,
-    transform 0.7s ease;
+    opacity 0.5s ease,
+    transform 0.5s ease;
 }
 
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
+.js .reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(12px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .js .reveal:not(.is-in) {
     opacity: 1;
     transform: none;
     transition: none;
   }
-}
-
-.no-js .reveal {
-  opacity: 1;
-  transform: none;
 }

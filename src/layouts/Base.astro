@@ -73,9 +73,14 @@ const allLd = [...baseLd, ...pageLd]
     <Footer />
 
     <script is:inline>
-      // Reveal sections as they enter the viewport (content is visible without JS).
+      // Sections rise a little as they are reached. The page is written visible and this script
+      // is what hides the parts that have not been reached yet, so anything that does not run it,
+      // or runs it and never scrolls, still sees the whole page.
       const revealed = document.querySelectorAll('.reveal')
-      if ('IntersectionObserver' in window && revealed.length) {
+      const showAll = () => revealed.forEach((el) => el.classList.add('is-in'))
+      const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if ('IntersectionObserver' in window && revealed.length && motionOk) {
+        document.documentElement.classList.add('js')
         const io = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -88,8 +93,11 @@ const allLd = [...baseLd, ...pageLd]
           { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
         )
         revealed.forEach((el) => io.observe(el))
+        // If nothing ever scrolls, which is what a screenshot or a print does, show the rest
+        // rather than leave the page half empty.
+        setTimeout(showAll, 2500)
       } else {
-        revealed.forEach((el) => el.classList.add('is-in'))
+        showAll()
       }
     </script>
 
