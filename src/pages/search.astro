@@ -114,7 +114,7 @@ index.push({
           // on the element itself, and a node made by createElement has none, so
           // every result row rendered as unstyled inline text rather than a card.
           const scope = Array.from(results.attributes).find((a) => a.name.startsWith('data-astro-cid-'))?.name
-          const make = (tag: string) => {
+          const make = <K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElementTagNameMap[K] => {
             const node = document.createElement(tag)
             if (scope) node.setAttribute(scope, '')
             return node
