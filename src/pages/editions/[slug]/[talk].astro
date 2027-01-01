@@ -139,6 +139,7 @@ const breadcrumbLd = {
 
       {
         videoId ? (
+          <>
           <div class="video">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${videoId}`}
@@ -149,20 +150,33 @@ const breadcrumbLd = {
               allowfullscreen
             />
           </div>
+          <p class="th-watch-direct">
+            <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener">
+              Open this talk on YouTube
+            </a>
+          </p>
+          </>
         ) : (
           <div class="watch-card">
-            <h2>Watch the talk</h2>
+            {/*
+              A headline reading Watch the talk, above a paragraph explaining
+              that you cannot, sat on all thirty four pages of the second
+              edition. The button under it rendered on none of the fifty, since
+              an edition with a channel to send you to always has the video
+              instead, so the empty row it left behind is gone too.
+            */}
+            <h2>{edition.recordingsUrl ? 'Watch the talk' : 'No recording of this talk is public'}</h2>
             <p>{edition.recordingsNote}</p>
-            <div class="watch-actions">
-              {
-                edition.recordingsUrl && (
+            {
+              edition.recordingsUrl && (
+                <div class="watch-actions">
                   <a class="btn btn-primary" href={edition.recordingsUrl} target="_blank" rel="noopener">
                     Watch on the channel
                     <svg class="arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                   </a>
-                )
-              }
-            </div>
+                </div>
+              )
+            }
           </div>
         )
       }
@@ -360,6 +374,11 @@ const breadcrumbLd = {
     width: 100%;
     height: 100%;
     border: 0;
+  }
+  .th-watch-direct {
+    margin-top: 0.9rem;
+    font-size: 0.96rem;
+    color: var(--ink-soft);
   }
   .watch-card {
     padding: clamp(1.6rem, 4vw, 2.4rem);
