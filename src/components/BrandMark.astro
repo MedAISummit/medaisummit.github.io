@@ -11,17 +11,20 @@ const { size = 34 } = Astro.props
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path
       d="M3 17h2l3-10 4 7 4-7 3 10h2"
-      stroke="#fbfcf9"
+      stroke="currentColor"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"></path>
-    <circle cx="3" cy="17" r="1.15" fill="#fbfcf9"></circle>
-    <circle cx="21" cy="17" r="1.15" fill="#fbfcf9"></circle>
+    <circle cx="3" cy="17" r="1.15" fill="currentColor"></circle>
+    <circle cx="21" cy="17" r="1.15" fill="currentColor"></circle>
   </svg>
 </span>
 
 <style>
   .brand-mark {
+    /* The mark sits on pine, which is light in the dark theme, so the drawing
+       takes the same colour the primary button gives its label. */
+    color: var(--on-pine);
     display: grid;
     place-items: center;
     width: var(--bm);
