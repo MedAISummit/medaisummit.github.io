@@ -238,7 +238,7 @@ export const programme2026: readonly ProgrammeDay[] = [
         start: '04:40',
         end: '05:20',
         kind: 'talk',
-        title: 'Rapid Fire Updates in Al!',
+        title: 'Rapid Fire Updates in AI!',
         speaker: 'Dr. Shahriar Faghani',
         speakerSlug: 'shahriar-faghani',
       },

@@ -159,15 +159,26 @@ describe('the 2026 team', () => {
     for (const m of members) expect(m.name.trim()).not.toBe('')
   })
 
-  it('falls back to the Persian name for exactly the four who have no English one', () => {
-    // Four organizing members have no English locale row. The contribution certificates carry
-    // Latin names but no Persian ones, so there is nothing to join on, and transliterating a
-    // person's name from Persian is how you credit the wrong person. The Persian name stands
-    // until the owner supplies the spellings. This count is pinned so it cannot grow unnoticed.
+  it('falls back to the Persian name for exactly the two who have no English one', () => {
+    // Four members had no English locale row. Transliterating a person's name from Persian is
+    // how you credit the wrong person, so each needed evidence. Two were confirmed by the owner
+    // on 1 January 2027, each backed by a contributor certificate naming them in a role matching
+    // their CMS committee and by their own personal link. The remaining two rest on a photograph
+    // filename alone and stay in Persian. The count is pinned, not the absence, so a name
+    // quietly reverting to Persian letters fails here.
     const persianOnly = committee2026
       .flatMap((c) => c.members)
       .filter((m) => !/[A-Za-z]/.test(m.name))
-    expect(persianOnly).toHaveLength(4)
+    expect(persianOnly).toHaveLength(2)
+  })
+
+  it('keeps the Persian name beside each confirmed English one', () => {
+    // A confirmed spelling replaces the heading, it does not erase what the database recorded.
+    const byName = new Map(committee2026.flatMap((c) => c.members).map((m) => [m.name, m]))
+    for (const name of ['Elham Dehghani', 'Mohammad Hossein Kazemi']) {
+      expect(byName.get(name), name).toBeDefined()
+      expect(byName.get(name)!.nameFa, name).toMatch(/[\u0600-\u06FF]/)
+    }
   })
 
   it('carries no contact address, which the public page never showed', () => {

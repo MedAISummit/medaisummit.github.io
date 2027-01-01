@@ -1,9 +1,9 @@
 // The people credited on the Tehran site's committees page, approved rows only. That page
-// showed a standardised portrait with the name and role rendered into the image. Those images
-// are not reproduced here: the name is baked into the picture, so a Persian portrait on an
-// English page would show a name the page does not. The same roster is text instead. About 42
-// of the 67 portrait files do still exist locally under Test-Website, so this is a choice
-// rather than a loss.
+// showed a standardised portrait with the name and role rendered into the image. Those
+// images are not reproduced here: the name is baked into the picture, so a Persian portrait
+// on an English page would show a name the page does not. The same roster is text instead.
+// About 42 of the 67 portrait files do still exist locally under Test-Website, so this is a
+// choice rather than a loss.
 // Contact addresses, departments and responsibilities are left out: the public page never
 // showed them.
 
@@ -122,7 +122,8 @@ export const committee2026: readonly Committee[] = [
         link: 'https://www.linkedin.com/in/hanane-afshari-/',
       },
       {
-        name: 'الهام دهقانی',
+        name: 'Elham Dehghani',
+        nameFa: 'الهام دهقانی',
         link: 'https://www.linkedin.com/in/elhamdehghani-?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app',
       },
       {
@@ -247,7 +248,8 @@ export const committee2026: readonly Committee[] = [
     title: 'Executive committee',
     members: [
       {
-        name: 'محمدحسین کاظمی',
+        name: 'Mohammad Hossein Kazemi',
+        nameFa: 'محمدحسین کاظمی',
         link: 'https://thisiskazzi.github.io/',
       },
       {
