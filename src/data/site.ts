@@ -1,16 +1,19 @@
 // Site-wide settings. Kept in one place so links and identity are easy to update.
 export const site = {
   name: 'MedAI Summit',
-  tagline: 'An annual gathering on artificial intelligence in medicine.',
+  tagline: 'AI in medicine, 2025 and 2026, kept on the record',
+  // Shown whole in a search result, so it stays inside about 160 characters and
+  // leads with what people arrive looking for.
   description:
-    'MedAI Summit is a yearly summit that brings together researchers, clinicians and engineers working on artificial intelligence in medicine. This archive collects each edition, its speakers and its talks.',
+    'The MedAI Summit archive: the programme of both editions, every speaker and talk, the 2025 recordings, and the certificate check.',
   url: 'https://medaisummit.github.io',
   // The community channel is the reliable place to reach the team and find recordings.
   channel: 'https://t.me/MedAISummit',
   contact: 'https://t.me/medaisummit_admin',
   // The address the summit published as its public contact, carried over from its own site.
   email: 'medaisummit@gmail.com',
-  // The talks from every edition live on the YouTube channel.
+  // The first edition's sixteen talks are on the YouTube channel. The second
+  // edition's were sold as private recordings and were never published.
   youtube: 'https://www.youtube.com/@medaisummit',
   socials: [
     { label: 'Telegram', url: 'https://t.me/MedAISummit' },

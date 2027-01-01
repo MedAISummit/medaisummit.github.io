@@ -9,6 +9,14 @@ import { site } from '../data/site'
 interface Props {
   title?: string
   description?: string
+  // The link preview card: a site absolute path to a real 1200x630 JPEG, because
+  // the width and height beside it in the head are declared, not measured.
+  image?: string
+  imageAlt?: string
+  // Only where the card is not the usual 1200x630: a YouTube thumbnail is 1280x720.
+  imageSize?: readonly [number, number]
+  ogType?: 'website' | 'article'
+  publishedTime?: string
   // Extra schema.org JSON-LD for this page (one object or several).
   jsonld?: Record<string, unknown> | Record<string, unknown>[]
   // The archive is written in English, so that is the default. The certificate verification page
@@ -19,10 +27,25 @@ interface Props {
   dir?: 'ltr' | 'rtl'
 }
 
-const { title, description = site.description, jsonld, lang = 'en', dir = 'ltr' } = Astro.props
+const {
+  title,
+  description = site.description,
+  image = '/og/og.jpg',
+  imageAlt = 'MedAI Summit, an archive of the summit on artificial intelligence in medicine',
+  imageSize = [1200, 630],
+  ogType = 'website',
+  publishedTime,
+  jsonld,
+  lang = 'en',
+  dir = 'ltr',
+} = Astro.props
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`
 const canonical = new URL(Astro.url.pathname, site.url).href
-const ogImage = new URL('/og.svg', site.url).href
+// The card was an SVG until now, which no preview crawler reads as an image, and
+// its text was set in fonts no Linux renderer has. Every shared link to this
+// archive previewed as a blank rectangle. These are JPEG and carry a photograph.
+const ogImage = new URL(image, site.url).href
+const ogLocale = lang === 'fa' ? 'fa_IR' : 'en_US'
 
 // Site-wide structured data, on every page, plus any page-specific graph.
 const baseLd: Record<string, unknown>[] = [
@@ -44,13 +67,23 @@ const allLd = [...baseLd, ...pageLd]
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0f6b5e" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={pageTitle} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:title" content={title ?? `${site.name} | ${site.tagline}`} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content={ogImage.endsWith('.jpg') ? 'image/jpeg' : 'image/png'} />
+    <meta property="og:image:width" content={String(imageSize[0])} />
+    <meta property="og:image:height" content={String(imageSize[1])} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? site.name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     {allLd.map((ld) => <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />)}
 

@@ -21,8 +21,16 @@ const ytId = (v?: string) => {
 }
 const videoId = ytId(speaker.video)
 
-// Only speakers who have a talk page of their own, or these cards link to pages that do not exist.
-const siblings = edition.speakers.filter((s) => s !== speaker && hasTalkPage(s)).slice(0, 3)
+// Only speakers who have a talk page of their own, or these cards link to pages
+// that do not exist. Taking the first three of those gave thirty one of the
+// thirty four 2026 pages the same three cards, and thirteen of the sixteen 2025
+// pages the same three. Walking on from this talk and wrapping at the end gives
+// every page a different three, and never links a page to itself.
+const pageable = edition.speakers.filter(hasTalkPage)
+const self = pageable.findIndex((s) => s === speaker)
+const siblings = Array.from({ length: Math.min(3, pageable.length - 1) }, (_, i) =>
+  pageable[(self + 1 + i) % pageable.length],
+)
 // Four of the 2026 talks were only ever written up in Persian, two of them panels that never
 // reached the English site. The page heads itself with whichever title survived and says which
 // language that is, rather than opening with a blank line.
@@ -38,7 +46,12 @@ const eventLd: Record<string, unknown> = {
   ...(edition.startDate ? { startDate: edition.startDate } : {}),
   ...(edition.endDate ? { endDate: edition.endDate } : {}),
   eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-  location: { '@type': 'VirtualLocation', url: site.youtube },
+  // Where the talk can be found, not where the summit has a channel. A 2026
+  // talk was never published, so the only place it exists is this page.
+  location: {
+    '@type': 'VirtualLocation',
+    url: videoId ? `https://www.youtube.com/watch?v=${videoId}` : canonical,
+  },
   organizer: { '@type': 'Organization', name: site.name, url: site.url },
   performer: {
     '@type': 'Person',
@@ -72,7 +85,10 @@ const breadcrumbLd = {
 
 <Base
   title={heading.text}
-  description={`${[speaker.name, speaker.affiliation].filter(Boolean).join(', ')}. A talk from ${edition.title}, ${edition.year} of MedAI Summit.`}
+  description={`${[speaker.name, speaker.affiliation].filter(Boolean).join(', ')}. A session of the ${edition.title.toLowerCase()} of MedAI Summit, ${edition.dates}.`}
+  image={videoId ? `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg` : `/og/og-${edition.slug}.jpg`}
+  imageAlt={videoId ? `${speaker.name} speaking at the MedAI Summit, ${edition.year}` : `${edition.title} of the MedAI Summit, ${edition.year}`}
+  imageSize={videoId ? [1280, 720] : [1200, 630]}
   jsonld={[eventLd, breadcrumbLd]}
 >
   <section class="th-hero">

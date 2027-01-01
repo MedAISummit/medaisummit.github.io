@@ -32,6 +32,20 @@ const attendanceMode =
     : edition.format === 'Hybrid'
       ? 'https://schema.org/MixedEventAttendanceMode'
       : 'https://schema.org/OfflineEventAttendanceMode'
+// Where the edition could be watched, and where it physically sat. Only the
+// second edition had a room, and the archive knows it because the programme
+// recorded the venue rather than because anyone inferred it from a photograph.
+const room = edition.programme?.find((d) => d.inPerson)?.inPerson
+const watched = { '@type': 'VirtualLocation', url: edition.recordingsUrl ?? canonical }
+const venue = room
+  ? {
+      '@type': 'Place',
+      name: room.venue.split(',')[0],
+      address: { '@type': 'PostalAddress', addressLocality: 'Tehran', addressCountry: 'IR' },
+    }
+  : undefined
+const editionLocation = venue ? [watched, venue] : watched
+
 const editionLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'EducationEvent',
@@ -40,7 +54,7 @@ const editionLd: Record<string, unknown> = {
   ...(edition.startDate ? { startDate: edition.startDate } : {}),
   ...(edition.endDate ? { endDate: edition.endDate } : {}),
   eventAttendanceMode: attendanceMode,
-  ...(edition.format === 'Online' ? { location: { '@type': 'VirtualLocation', url: site.youtube } } : {}),
+  location: editionLocation,
   organizer: { '@type': 'Organization', name: site.name, url: site.url },
   url: canonical,
   inLanguage: 'en',
@@ -52,7 +66,13 @@ const editionLd: Record<string, unknown> = {
 }
 ---
 
-<Base title={`${edition.title}, ${edition.year}`} description={edition.tagline} jsonld={editionLd}>
+<Base
+  title={`${edition.title}, ${edition.year}`}
+  description={edition.tagline}
+  image={`/og/og-${edition.slug}.jpg`}
+  imageAlt={`${edition.title} of the MedAI Summit, ${edition.year}`}
+  jsonld={editionLd}
+>
   <section class="ed-hero">
     <div class="container">
       <a href="/editions" class="back">

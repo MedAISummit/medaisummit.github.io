@@ -15,7 +15,14 @@ const dateLabel = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long',
 )
 ---
 
-<Base title={item.title} description={item.excerpt}>
+<Base
+  title={item.title}
+  description={item.excerpt}
+  image="/og/og-news.jpg"
+  imageAlt="The desk the summit's online days were run from"
+  ogType="article"
+  publishedTime={item.date}
+>
   <article class="post">
     <div class="container narrow">
       <a href="/news" class="back">
