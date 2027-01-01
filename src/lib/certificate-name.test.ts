@@ -52,3 +52,32 @@ describe('recipient name normalising', () => {
     expect(normalizeRecipientName('Dr.')).toBe('dr')
   })
 })
+
+describe('combining marks', () => {
+  // A mark is neither a letter nor a digit, so the rule that turns everything else into a word
+  // break used to cut a vowelled name into its separate letters: mohammad written with its
+  // harakat folded to "h d m m", which opens nothing. No registry name carries a mark, so this
+  // moves no stored record; it only stops a real certificate being called unconfirmed.
+  it('reads a vowelled Persian name as the same name', () => {
+    expect(normalizeRecipientName('\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F')).toBe('\u0645\u062D\u0645\u062F')
+    expect(normalizeRecipientName('\u0639\u064E\u0644\u0650\u06CC')).toBe('\u0639\u0644\u06CC')
+  })
+
+  it('does not cut a vowelled name into single letters', () => {
+    const folded = normalizeRecipientName('\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F')
+    expect(folded.includes(' ')).toBe(false)
+  })
+
+  it('leaves a precomposed Latin letter alone', () => {
+    // NFKC composes these, so they are letters and not marks. A Polish family name has to
+    // survive intact or its holder's certificate stops opening.
+    expect(normalizeRecipientName('Ingrid R\u00F3\u017Cy\u0142o-Kalinowska')).toBe('ingrid kalinowska r\u00F3\u017Cy\u0142o')
+  })
+
+  it('keeps the madda alef, which is the letter the paper prints', () => {
+    // Folding it to a plain alef would re-address 28 live records to accept a mistyping.
+    // Measured and declined; see the note at the top of certificate-name.ts.
+    expect(normalizeRecipientName('\u0622\u0630\u0631')).toBe('\u0622\u0630\u0631')
+    expect(normalizeRecipientName('\u0622\u0630\u0631')).not.toBe(normalizeRecipientName('\u0627\u0630\u0631'))
+  })
+})

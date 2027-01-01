@@ -10,6 +10,14 @@
 // away everything about a name that two careful people could reasonably disagree on, and nothing
 // else.
 
+// WHAT IS DELIBERATELY NOT FOLDED, with the measurement behind it. The madda alef, the one in
+// Azadeh and Azar, is not folded to a plain alef. It appears in 28 of the 490 certificates and in
+// nothing else: no hamza alef, no alef wasla, no teh marbuta, no post-nominal such as MD or PhD
+// appears in any registry name at all. Folding it would accept a plain alef where the paper
+// prints a madda alef, which is a letter in its own right on every Persian keyboard and the one a
+// verifier is copying. The gain is accepting a deliberate mistyping; the cost is re-addressing 28
+// records that people already hold working links to. Measured and declined, not overlooked.
+
 // Titles are dropped rather than matched. A speaker's certificate is printed with a title, a
 // verifier copying the name off a CV usually leaves it off, and both must open the same record.
 const TITLES = new Set([
@@ -45,6 +53,15 @@ export function normalizeRecipientName(raw: string | null | undefined): string {
   let s = String(raw).normalize('NFKC').toLowerCase()
   // Zero width joiners and direction marks are invisible, and six of the Persian names carry one.
   s = s.replace(/[\u200b-\u200f\u00ad\ufeff]/g, '')
+  // Combining marks, which in Persian means the harakat a careful typist may add: the fatha,
+  // kasra, damma, shadda and sukun. They are invisible to the rule below that turns anything
+  // which is not a letter or a digit into a word break, because a mark is neither, so a name
+  // typed with them did not merely fail to match, it came apart into single letters:
+  // mohammad written with its vowels folded to "h d m m". No name in the registry carries one,
+  // so this changes no stored record; it only stops a verifier who types them being told that a
+  // real certificate cannot be confirmed. NFKC above has already composed anything composable,
+  // so what is left here is a mark the base letter has no precomposed form for.
+  s = s.replace(/\p{M}+/gu, '')
   // Arabic ye, alef maksura and kaf look identical to the Persian letters they stand in for.
   s = s.replace(/[\u064a\u0649]/g, '\u06cc').replace(/\u0643/g, '\u06a9')
   // Persian and Arabic-Indic digits fold to ASCII.
