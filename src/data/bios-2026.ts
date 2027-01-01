@@ -9,6 +9,21 @@ export type SpeakerBio = {
   readonly bioFa?: readonly string[]
 }
 
+// Four of these biographies are structured documents: the entrepreneurs and one professor were
+// written up with section headings, which arrive here as ordinary paragraphs because the
+// database stored them in the same text column as the prose. Rendered as paragraphs they read
+// as sentences missing a full stop, and a screen reader's heading list shows nothing at all.
+//
+// A heading is short, ends in no sentence punctuation, runs to a few words, and is never the
+// first paragraph: the first is where a one line tagline sits when a biography has one, and a
+// tagline is not a section. Over all 34 biographies this marks 23 paragraphs across 4 of them,
+// every one a real heading, and nothing else.
+export const isBioHeading = (paragraph: string, index: number): boolean =>
+  index > 0 &&
+  paragraph.length < 70 &&
+  !/[.!?\u061F:\u060C]$/.test(paragraph.trim()) &&
+  paragraph.trim().split(/\s+/).length <= 9
+
 export const bios2026: Readonly<Record<string, SpeakerBio>> = {
   'abbas-tariverdi': {
     bio: [

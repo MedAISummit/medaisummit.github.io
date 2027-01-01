@@ -3,6 +3,7 @@
 // stored them; both the Tehran clock the summit ran on and UTC are printed, so a reader in
 // either place can tell when a talk happened without doing the arithmetic.
 import type { ProgrammeDay } from '../data/programme-2026'
+import { dayLabel, toTehran } from '../lib/programme-time'
 
 interface Props {
   days: readonly ProgrammeDay[]
@@ -11,25 +12,12 @@ interface Props {
 
 const { days, editionSlug } = Astro.props
 
-// Tehran is UTC+03:30 and observed no change during the summit. Every session falls between
-// 08:00 and 20:10 Tehran, so no slot crosses midnight and a plain minute offset is honest here.
-const TEHRAN_OFFSET_MINUTES = 3 * 60 + 30
-const toTehran = (hhmm: string): string => {
-  const [h, m] = hhmm.split(':').map(Number)
-  const total = h * 60 + m + TEHRAN_OFFSET_MINUTES
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
-}
 // A handful of rows had a speaker's name typed into one language's title box, so that language
 // has no title at all. The page shows whichever one is real rather than printing a name twice,
 // and marks the line as Persian when Persian is the only title there is.
 const headline = (s: { title?: string; titleFa?: string }) =>
   s.title ? { text: s.title, fa: false } : { text: s.titleFa ?? '', fa: true }
 
-const dayLabel = (iso: string): string => {
-  const [y, m, d] = iso.split('-').map(Number)
-  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-  return `${d} ${months[m - 1]} ${y}`
-}
 ---
 
 <div class="sched">
