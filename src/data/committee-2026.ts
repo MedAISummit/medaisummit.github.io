@@ -124,7 +124,7 @@ export const committee2026: readonly Committee[] = [
       {
         name: 'Elham Dehghani',
         nameFa: 'الهام دهقانی',
-        link: 'https://www.linkedin.com/in/elhamdehghani-?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app',
+        link: 'https://www.linkedin.com/in/elhamdehghani-',
       },
       {
         name: 'Atefeh Razmi',

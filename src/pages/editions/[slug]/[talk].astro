@@ -146,15 +146,16 @@ const breadcrumbLd = {
                   </a>
                 )
               }
-              {
-                speaker.url && (
-                  <a class="btn btn-ghost" href={speaker.url} target="_blank" rel="noopener">
-                    Talk announcement
-                  </a>
-                )
-              }
             </div>
           </div>
+        )
+      }
+
+      {
+        speaker.url && (
+          <p class="th-announce">
+            <a href={speaker.url} target="_blank" rel="noopener">The summit's own post about this talk</a>
+          </p>
         )
       }
 
@@ -280,6 +281,18 @@ const breadcrumbLd = {
     color: var(--pine);
   }
   .th-profile a:hover {
+    text-decoration: underline;
+  }
+  .th-announce {
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+    color: var(--ink-faint);
+  }
+  .th-announce a {
+    color: var(--pine);
+    font-weight: 600;
+  }
+  .th-announce a:hover {
     text-decoration: underline;
   }
   .pt-0 {
