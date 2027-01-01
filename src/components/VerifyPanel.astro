@@ -39,7 +39,7 @@ const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.
 
       <div class="field">
         <label for="recipient-name">{copy.nameLabel}</label>
-        <input id="recipient-name" name="recipient-name" type="text" autocomplete="off" spellcheck="false" />
+        <input dir="auto" id="recipient-name" name="recipient-name" type="text" autocomplete="off" spellcheck="false" />
         <p class="hint">{copy.nameHint}</p>
       </div>
 
@@ -87,8 +87,17 @@ const clientCopy = { result: copy.result, fields: copy.fields, credential: copy.
       nameInput.focus()
     }
 
+    // Astro scopes a style rule by adding data-astro-cid-xxxx to BOTH sides of
+    // it, so `.details dt` compiles to `.details[cid] dt[cid]`. Every node below
+    // is built here at runtime and had no such attribute, so not one rule in
+    // this file's style block reached the answer: the whole result panel, which
+    // is the most important thing this site does, rendered as a flat stack of
+    // unstyled text with the labels and values running into each other. Carry
+    // the attribute from the panel, which is server rendered and has it.
+    const scope = Array.from(panel.attributes).find((a) => a.name.startsWith('data-astro-cid-'))?.name
     const el = (tag: string, cls?: string, text?: string) => {
       const node = document.createElement(tag)
+      if (scope) node.setAttribute(scope, '')
       if (cls) node.className = cls
       if (text) node.textContent = text
       return node

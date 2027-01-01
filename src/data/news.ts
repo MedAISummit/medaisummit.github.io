@@ -22,7 +22,7 @@ export const news: NewsItem[] = [
   {
     slug: 'second-edition-on-the-record',
     title: 'The second edition is now on the record',
-    date: '2026-10-30',
+    date: '2027-01-01',
     category: 'Recap',
     image: '/photos/broadcast-desk.webp',
     excerpt:
@@ -32,13 +32,14 @@ export const news: NewsItem[] = [
       'The second MedAI Summit ran from 28 to 30 October 2026, online across three days, with an in person afternoon in Tehran on the last of them. It carried 32 talks given by 36 speakers. 449 people registered, and 490 certificates were issued to participants, speakers and the organising team.',
       'Speakers came from Mayo Clinic, Stanford University School of Medicine, Karolinska Institute, University College London Hospitals, St. Jude Children\'s Research Hospital, the universities of Oslo, Bern, Alberta and British Columbia, and several Iranian medical universities. The programme ran from trustworthy imaging AI and computational pathology to surgical robotics, antibody design, glaucoma care and dermatology, and what it takes to turn a research idea into something people use.',
       'Registrations recorded people in Iran, Pakistan, Germany, Turkey, Qatar, Egypt, Ghana and Afghanistan. That is a floor rather than a total, because thirty five of the paid registrations on the Persian site left the country field empty.',
-      'The talks were recorded and shared privately with the people who bought access to them. They were never published, and that access is now closed. What survives is the record: the full programme, every speaker and every talk, and the committees, all on the second edition page.',
+      'The talks were recorded and sold as private access rather than published, and that access closed with the summit\'s own sites in December 2026. What survives is the record: the full programme, every speaker and every talk, and the committees, all on the second edition page.',
+      'This entry was written for the archive in January 2027. The summit posted as the edition ran, on its own site and its channel, but it never wrote the edition up before its site closed.',
     ],
   },
   {
     slug: 'tehran-afternoon-2026',
     title: 'The second edition met in a room in Tehran',
-    date: '2026-10-30',
+    date: '2027-01-01',
     category: 'Highlight',
     image: '/photos/in-person-room.webp',
     excerpt:
@@ -47,6 +48,7 @@ export const news: NewsItem[] = [
       'The online sessions of the second edition finished on 30 October 2026, and the summit moved into a room at Iran Mall in Tehran from 15:00 to 19:30. It was the only part of either edition that happened in person.',
       'The channel posted from the room as the afternoon ran, and once more at the end, saying more than fifty people came. The photographs show it opening a few minutes after the last online session, a panel closing it, and everyone who came standing together at the end.',
       'The afternoon was carried on the Persian programme as an annotation rather than as a list of sessions, so the archive does not know which talks were given in the room. What it has is the place, the hours, and the pictures.',
+      'This entry was written for the archive in January 2027, from the programme and from the photographs the channel posted at the time.',
     ],
   },
   {
@@ -68,7 +70,7 @@ export const news: NewsItem[] = [
     title: 'Every talk from the first edition is public',
     date: '2025-11-10',
     category: 'Announcement',
-    image: '/photos/crew-screens.webp',
+    image: '/photos/host-2025.webp',
     excerpt:
       "All 16 talks and workshops are recorded, subtitled in English, and open on the summit's YouTube channel.",
     href: site.youtube,

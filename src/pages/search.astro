@@ -75,23 +75,37 @@ for (const n of sortedNews) {
         const empty = document.getElementById('empty') as HTMLParagraphElement | null
 
         if (input && results && count && empty) {
+          // See the note in VerifyPanel.astro: a scoped rule needs this attribute
+          // on the element itself, and a node made by createElement has none, so
+          // every result row rendered as unstyled inline text rather than a card.
+          const scope = Array.from(results.attributes).find((a) => a.name.startsWith('data-astro-cid-'))?.name
+          const make = (tag: string) => {
+            const node = document.createElement(tag)
+            if (scope) node.setAttribute(scope, '')
+            return node
+          }
           const render = (rows: Entry[]) => {
             results.textContent = ''
             for (const r of rows) {
-              const li = document.createElement('li')
-              const a = document.createElement('a')
+              const li = make('li')
+              const a = make('a')
               a.href = r.url
               a.className = 'result'
-              const badge = document.createElement('span')
+              const badge = make('span')
               badge.className = 'r-type'
               badge.textContent = r.type
-              const body = document.createElement('span')
+              const body = make('span')
               body.className = 'r-body'
-              const title = document.createElement('span')
+              const title = make('span')
               title.className = 'r-title'
+              // Persian titles are a third of this index. Let the first strong
+              // character set the direction, as every server rendered Persian
+              // run on this site already does.
+              title.dir = 'auto'
               title.textContent = r.title
-              const sub = document.createElement('span')
+              const sub = make('span')
               sub.className = 'r-sub'
+              sub.dir = 'auto'
               sub.textContent = r.sub
               body.append(title, sub)
               a.append(badge, body)

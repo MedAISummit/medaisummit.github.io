@@ -5,7 +5,7 @@ export const site = {
   // Shown whole in a search result, so it stays inside about 160 characters and
   // leads with what people arrive looking for.
   description:
-    'The MedAI Summit archive: the programme of both editions, every speaker and talk, the 2025 recordings, and the certificate check.',
+    'The MedAI Summit archive: every speaker and every talk of both editions, the 2026 programme, the 2025 recordings, and the certificate check.',
   url: 'https://medaisummit.github.io',
   // The community channel is the reliable place to reach the team and find recordings.
   channel: 'https://t.me/MedAISummit',
