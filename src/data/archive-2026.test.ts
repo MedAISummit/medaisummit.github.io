@@ -3,6 +3,7 @@ import { editions, talkSlug, allTalks, profileLabel } from './editions'
 import { programme2026 } from './programme-2026'
 import { committee2026 } from './committee-2026'
 import { bios2026 } from './bios-2026'
+import { archiveQuestions } from './faq-2026'
 
 const edition2026 = editions.find((e) => e.slug === '2026')!
 
@@ -214,10 +215,12 @@ describe('nothing gated reached the archive', () => {
   // These were behind payment or a sign-in on the live site: the paid recordings channel, the
   // in-person attendees channel and the live meeting room. The public Telegram channel is fine.
   it('publishes no private invite link or meeting room', () => {
-    const blob = JSON.stringify([programme2026, committee2026, bios2026, editions])
+    const blob = JSON.stringify([programme2026, committee2026, bios2026, editions, archiveQuestions])
     expect(blob).not.toMatch(/t\.me\/\+/)
     expect(blob).not.toMatch(/skyroom/i)
     expect(blob).not.toMatch(/chat\.whatsapp/i)
+    // The Persian spelling of the meeting room, which the Latin pattern above cannot see.
+    expect(blob).not.toMatch(/\u0627\u0633\u06a9\u0627\u06cc\u200c?\u0631\u0648\u0645/)
   })
 })
 
@@ -264,5 +267,43 @@ describe('speaker roles and profile links', () => {
     expect(profileLabel('https://thisiskazzi.github.io/')).toBe('Website')
     // A host that merely contains the string is not LinkedIn.
     expect(profileLabel('https://linkedin.com.example.org/x')).toBe('Website')
+  })
+})
+
+describe('the questions kept from the summit FAQ', () => {
+  it('are the five whose answers outlived the event', () => {
+    expect(archiveQuestions).toHaveLength(5)
+  })
+
+  it('carry both languages in full', () => {
+    for (const q of archiveQuestions) {
+      expect(q.question.length, q.question).toBeGreaterThan(10)
+      expect(q.answer.length, q.question).toBeGreaterThan(0)
+      expect(q.answerFa.length, q.question).toBeGreaterThan(0)
+      expect(q.questionFa, q.question).toMatch(/[\u0600-\u06FF]/)
+      expect(q.answerFa.join(' '), q.question).toMatch(/[\u0600-\u06FF]/)
+      // The first run of the generator wrote five empty Persian answers without complaining,
+      // because it tested a list as though it were a string.
+      for (const p of q.answerFa) expect(p.trim().length, q.question).toBeGreaterThan(0)
+    }
+  })
+
+  // The sixteen that were dropped were dropped for naming one of these. If one comes back into
+  // this file, the answer is describing something the archive cannot do.
+  it('promise nothing this site no longer does', () => {
+    const blob = JSON.stringify(archiveQuestions)
+    for (const dead of [
+      /pricing page/i,
+      /your account/i,
+      /confirmation/i,
+      /attendee channel/i,
+      /private channel/i,
+      /\bregist(er|ration)\b/i,
+      /contact (page|the team)/i,
+      /medaisummit\.(org|ir)/i,
+      /certificate/i,
+    ]) {
+      expect(blob, String(dead)).not.toMatch(dead)
+    }
   })
 })

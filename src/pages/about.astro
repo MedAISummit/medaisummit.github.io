@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import SectionHeading from '../components/SectionHeading.astro'
 import { site } from '../data/site'
+import { archiveQuestions } from '../data/faq-2026'
 ---
 
 <Base title="About" description={site.description}>
@@ -83,6 +84,36 @@ import { site } from '../data/site'
             the center.
           </p>
         </blockquote>
+
+        <h2 id="questions">What people asked</h2>
+        <p class="about-note">
+          The summit published twenty one questions and answers. Sixteen of them answered something
+          this site no longer does: a price, a sale, an account to sign in to, a private channel, a
+          contact address with somebody behind it. Those are left out rather than rewritten. These
+          five describe who the programme was for and what it covered, which reads the same now as
+          it did then. Both of the summit's sites gave the identical English wording, and the
+          Persian below is the summit's own.
+        </p>
+        <dl class="qa">
+          {
+            archiveQuestions.map((q) => (
+              <div class="qa-item">
+                <dt>
+                  {q.question}
+                  <span class="qa-q-fa" lang="fa" dir="rtl">{q.questionFa}</span>
+                </dt>
+                <dd>
+                  {q.answer.map((p) => (
+                    <p>{p}</p>
+                  ))}
+                  {q.answerFa.map((p) => (
+                    <p class="qa-a-fa" lang="fa" dir="rtl">{p}</p>
+                  ))}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
       </div>
 
       <aside class="panel reveal">
@@ -176,6 +207,49 @@ import { site } from '../data/site'
   .prose p.about-note {
     font-size: 0.92rem;
     color: var(--ink-faint);
+  }
+  /* Quoted Q and A. Same treatment as the mission and vision: a rule down the start edge says
+     these are the summit's words, not the archive's. */
+  .qa {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    margin-top: 1.6rem;
+  }
+  .qa-item {
+    border-inline-start: 2px solid var(--line-strong);
+    padding-inline-start: 1.1rem;
+    min-width: 0;
+  }
+  .qa dt {
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 560;
+    line-height: 1.35;
+  }
+  .qa-q-fa {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--ink-faint);
+    /* Persian joins its letters, so tracking breaks the script rather than spacing it. */
+    letter-spacing: 0;
+    line-height: 1.8;
+  }
+  .qa dd {
+    margin: 0.55rem 0 0;
+  }
+  .qa dd p {
+    font-size: 0.99rem;
+  }
+  .qa dd p.qa-a-fa {
+    margin-top: 0.5rem;
+    font-size: 0.93rem;
+    color: var(--ink-faint);
+    letter-spacing: 0;
+    line-height: 1.85;
   }
   .panel {
     align-self: start;
